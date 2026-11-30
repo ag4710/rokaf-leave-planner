@@ -42,7 +42,7 @@
     --safe-right: env(safe-area-inset-right, 0px);
   }
 
-  * {
+  *, *::before, *::after {
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
   }
@@ -50,6 +50,9 @@
   html, body {
     margin: 0;
     padding: 0;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
     background: var(--bg);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
@@ -57,11 +60,20 @@
     line-height: 1.5;
     min-height: 100vh;
     overscroll-behavior-y: none;
+    word-break: keep-all;
+    overflow-wrap: break-word;
   }
 
   input, select, textarea, button {
     font-family: inherit;
     font-size: 16px;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  input[type="date"] {
+    min-inline-size: 0;
+    width: 100%;
   }
 
   button {
@@ -74,26 +86,28 @@
   /* Layout Shell */
   .app-shell {
     display: flex;
+    width: 100%;
+    max-width: 100%;
     min-height: 100vh;
     padding-top: var(--safe-top);
     padding-left: var(--safe-left);
     padding-right: var(--safe-right);
   }
 
-  /* Sidebar (iPad 11" & Desktop >= 768px) */
+  /* Sidebar (Desktop & iPad Landscape >= 1024px) */
   .sidebar {
     display: none;
   }
 
-  @media (min-width: 768px) {
+  @media (min-width: 1024px) {
     .sidebar {
       display: flex;
       flex-direction: column;
-      width: 256px;
+      width: 248px;
       flex-shrink: 0;
       background: var(--surface);
       border-right: 1px solid var(--border);
-      padding: 20px 16px calc(20px + var(--safe-bottom));
+      padding: 20px 14px calc(20px + var(--safe-bottom));
       position: sticky;
       top: var(--safe-top);
       height: calc(100vh - var(--safe-top));
@@ -112,6 +126,7 @@
     padding: 4px 6px 16px;
     border-bottom: 1px solid var(--border);
     margin-bottom: 14px;
+    min-width: 0;
   }
 
   .brand-icon {
@@ -128,7 +143,7 @@
 
   .brand-title {
     font-weight: 800;
-    font-size: 16px;
+    font-size: 15px;
     letter-spacing: -0.02em;
     color: var(--text);
   }
@@ -188,18 +203,20 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 6px;
   }
 
   /* Main Area */
   .main-wrap {
-    flex: 1;
+    flex: 1 1 auto;
+    width: 100%;
     min-width: 0;
     display: flex;
     flex-direction: column;
     padding-bottom: calc(82px + var(--safe-bottom));
   }
 
-  @media (min-width: 768px) {
+  @media (min-width: 1024px) {
     .main-wrap {
       padding-bottom: calc(28px + var(--safe-bottom));
     }
@@ -210,41 +227,46 @@
     position: sticky;
     top: 0;
     z-index: 15;
-    background: rgba(255, 255, 255, 0.92);
+    background: rgba(255, 255, 255, 0.94);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
-    padding: 10px 16px;
+    padding: 10px clamp(12px, 2vw, 18px);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
     flex-wrap: wrap;
+    width: 100%;
   }
 
   .topbar-left {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     min-width: 0;
+    flex: 1 1 auto;
   }
 
   .page-heading {
-    font-size: 17px;
+    font-size: clamp(15px, 2.4vw, 18px);
     font-weight: 800;
     letter-spacing: -0.02em;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .status-pill {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 4px 9px;
+    gap: 4px;
+    padding: 3px 8px;
     border-radius: 999px;
     font-size: 11px;
     font-weight: 700;
     white-space: nowrap;
+    flex-shrink: 0;
   }
 
   .status-pill.saved {
@@ -267,6 +289,8 @@
     display: flex;
     align-items: center;
     gap: 6px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
   }
 
   /* Buttons */
@@ -274,7 +298,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 5px;
     min-height: 40px;
     padding: 8px 14px;
     border-radius: var(--radius-sm);
@@ -289,6 +313,14 @@
     padding: 6px 10px;
     font-size: 12px;
     border-radius: 8px;
+  }
+
+  @media (max-width: 400px) {
+    .topbar-actions .btn-sm {
+      padding: 5px 8px;
+      font-size: 11.5px;
+      min-height: 32px;
+    }
   }
 
   .btn-primary {
@@ -321,36 +353,49 @@
     color: var(--rose);
   }
 
-  /* Container & Grid */
+  /* Container & Fluid Grids */
   .container {
     width: 100%;
-    max-width: 1180px;
+    max-width: 1220px;
     margin: 0 auto;
-    padding: 16px;
+    padding: clamp(12px, 2vw, 18px);
     display: flex;
     flex-direction: column;
     gap: 16px;
+    min-width: 0;
   }
 
   .grid-2 {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
+    width: 100%;
+  }
+
+  /* 2 columns when no sidebar (>= 820px), 2 columns with sidebar (>= 1140px) */
+  @media (min-width: 820px) and (max-width: 1023px), (min-width: 1140px) {
+    .grid-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   .grid-4 {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(8px, 1.5vw, 14px);
+    width: 100%;
   }
 
-  @media (min-width: 768px) {
-    .grid-2 {
-      grid-template-columns: repeat(2, 1fr);
-    }
+  @media (max-width: 340px) {
     .grid-4 {
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* 4 columns only when actual content width can comfortably fit 4 cards */
+  @media (min-width: 700px) and (max-width: 1023px), (min-width: 1120px) {
+    .grid-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
 
@@ -359,15 +404,18 @@
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 16px;
+    padding: clamp(13px, 2vw, 18px);
     box-shadow: var(--shadow-sm);
+    min-width: 0;
+    width: 100%;
   }
 
   .card-header {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
     gap: 8px;
+    flex-wrap: wrap;
     margin-bottom: 12px;
   }
 
@@ -378,11 +426,13 @@
     display: flex;
     align-items: center;
     gap: 7px;
+    min-width: 0;
   }
 
   .card-sub {
     font-size: 12px;
     color: var(--text-muted);
+    margin-top: 2px;
   }
 
   /* Stat Cards */
@@ -390,11 +440,13 @@
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 14px;
+    padding: clamp(11px, 1.8vw, 15px);
     display: flex;
     flex-direction: column;
     gap: 4px;
     box-shadow: var(--shadow-sm);
+    min-width: 0;
+    width: 100%;
   }
 
   .stat-label {
@@ -404,7 +456,7 @@
   }
 
   .stat-val {
-    font-size: 22px;
+    font-size: clamp(19px, 2.5vw, 23px);
     font-weight: 800;
     letter-spacing: -0.02em;
     color: var(--text);
@@ -413,6 +465,7 @@
   .stat-desc {
     font-size: 11px;
     color: var(--text-sub);
+    line-height: 1.4;
   }
 
   /* Hero Banner */
@@ -420,8 +473,10 @@
     background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
     color: #fff;
     border-radius: var(--radius);
-    padding: 18px;
+    padding: clamp(14px, 2.2vw, 20px);
     box-shadow: var(--shadow);
+    width: 100%;
+    min-width: 0;
   }
 
   .hero-top {
@@ -433,27 +488,46 @@
     margin-bottom: 14px;
   }
 
+  .hero-summary-col {
+    flex: 1 1 240px;
+    min-width: 0;
+  }
+
   .hero-date-controls {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
     gap: 10px;
-    align-items: flex-end;
+    flex: 1 1 320px;
+    width: 100%;
+    min-width: 0;
   }
 
   .hero-date-field {
     display: flex;
     flex-direction: column;
     gap: 4px;
+    min-width: 0;
   }
 
   .hero-date-field label {
     font-size: 11px;
     font-weight: 700;
-    opacity: 0.88;
+    opacity: 0.9;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .hero-ref-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    min-width: 0;
+    width: 100%;
   }
 
   .hero-date-input {
-    min-height: 36px;
+    min-height: 38px;
     padding: 4px 10px;
     font-size: 14px;
     font-weight: 700;
@@ -461,18 +535,22 @@
     border: 1px solid rgba(255, 255, 255, 0.25);
     background: rgba(255, 255, 255, 0.96);
     color: #0f172a;
-    width: 150px;
+    width: 100%;
+    min-width: 0;
+    flex: 1 1 auto;
   }
 
   .hero-today-btn {
-    min-height: 36px;
-    padding: 4px 10px;
+    min-height: 38px;
+    padding: 4px 11px;
     font-size: 12px;
     font-weight: 700;
     border-radius: 9px;
     background: rgba(255, 255, 255, 0.16);
     border: 1px solid rgba(255, 255, 255, 0.3);
     color: #fff;
+    flex-shrink: 0;
+    white-space: nowrap;
   }
   .hero-today-btn:active {
     background: rgba(255, 255, 255, 0.28);
@@ -506,26 +584,38 @@
     transition: width 0.3s ease;
   }
 
-  /* Forms */
-  .form-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 12px;
+  .hero-footer-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    opacity: 0.92;
   }
 
-  @media (min-width: 600px) {
-    .form-grid-2 {
-      grid-template-columns: repeat(2, 1fr);
-    }
-    .form-grid-3 {
-      grid-template-columns: repeat(3, 1fr);
-    }
+  /* Intrinsic Responsive Forms */
+  .form-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    width: 100%;
+  }
+
+  .form-grid-2 {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
+  }
+
+  .form-grid-3 {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
   }
 
   .field {
     display: flex;
     flex-direction: column;
     gap: 5px;
+    min-width: 0;
+    width: 100%;
   }
 
   .field label {
@@ -536,6 +626,7 @@
 
   .input, .select {
     width: 100%;
+    min-width: 0;
     min-height: 44px;
     padding: 9px 12px;
     border: 1px solid var(--border-strong);
@@ -551,32 +642,39 @@
     box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
   }
 
-  /* Stepper */
+  /* Stepper (Wraps cleanly on narrow widths without squishing) */
   .stepper-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
     padding: 10px 12px;
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
     background: var(--surface-2);
     gap: 10px;
+    width: 100%;
+    min-width: 0;
   }
 
   .stepper-info {
     display: flex;
     flex-direction: column;
+    flex: 1 1 180px;
+    min-width: 0;
   }
 
   .stepper-controls {
     display: flex;
     align-items: center;
     gap: 8px;
+    margin-left: auto;
+    flex-shrink: 0;
   }
 
   .step-btn {
-    width: 38px;
-    height: 38px;
+    width: 36px;
+    height: 36px;
     border-radius: 9px;
     background: var(--surface);
     border: 1px solid var(--border-strong);
@@ -585,14 +683,16 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
   }
   .step-btn:active { background: var(--primary-light); color: var(--primary); }
 
   .step-val {
-    min-width: 64px;
+    min-width: 62px;
     text-align: center;
     font-weight: 800;
-    font-size: 14px;
+    font-size: 13.5px;
+    white-space: nowrap;
   }
 
   /* Badges */
@@ -604,6 +704,7 @@
     border-radius: 6px;
     font-size: 11px;
     font-weight: 700;
+    max-width: 100%;
   }
   .b-indigo { background: var(--indigo-light); color: var(--indigo); }
   .b-violet { background: var(--violet-light); color: var(--violet); }
@@ -619,22 +720,27 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+    width: 100%;
+    min-width: 0;
   }
 
   .list-item {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    flex-wrap: wrap;
+    gap: 10px;
     padding: 12px;
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
     background: var(--surface);
+    width: 100%;
+    min-width: 0;
   }
 
   .list-item-main {
     min-width: 0;
-    flex: 1;
+    flex: 1 1 180px;
   }
 
   .list-item-title {
@@ -653,18 +759,28 @@
     margin-top: 3px;
   }
 
-  /* Calendar */
+  /* Calendar (Strictly Equal 7 Columns Across All Ratios) */
   .cal-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
     margin-bottom: 12px;
+  }
+
+  .cal-nav-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
   }
 
   .cal-grid {
     display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 4px;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: clamp(2px, 0.6vw, 6px);
+    width: 100%;
   }
 
   .cal-dow {
@@ -673,29 +789,25 @@
     font-weight: 700;
     color: var(--text-muted);
     padding: 6px 0;
+    min-width: 0;
   }
   .cal-dow:first-child { color: var(--rose); }
   .cal-dow:last-child { color: var(--primary); }
 
   .cal-cell {
-    min-height: 78px;
+    min-width: 0;
+    width: 100%;
+    min-height: clamp(64px, 11vw, 102px);
     border: 1px solid var(--border);
-    border-radius: 9px;
-    padding: 5px;
+    border-radius: 8px;
+    padding: clamp(3px, 0.7vw, 6px);
     background: var(--surface);
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 2px;
     cursor: pointer;
     transition: border-color 0.15s, background 0.15s;
     overflow: hidden;
-  }
-
-  @media (min-width: 768px) {
-    .cal-cell {
-      min-height: 98px;
-      padding: 6px;
-    }
   }
 
   .cal-cell:hover { border-color: var(--primary); }
@@ -705,25 +817,36 @@
   .cal-cell.is-selected { box-shadow: inset 0 0 0 2px var(--indigo); }
 
   .cal-day-num {
-    font-size: 12px;
+    font-size: clamp(11px, 1.5vw, 12.5px);
     font-weight: 700;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 2px;
+    min-width: 0;
   }
 
   .cal-day-num.red-day { color: var(--rose); }
   .cal-day-num.blue-day { color: var(--primary); }
 
   .cal-pill {
-    font-size: 10px;
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    font-size: clamp(9px, 1.25vw, 10.5px);
     font-weight: 700;
-    padding: 2px 5px;
+    padding: 1.5px 4px;
     border-radius: 4px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     line-height: 1.25;
+  }
+
+  @media (max-width: 480px) {
+    .cal-today-tag {
+      display: none;
+    }
   }
 
   /* Alert Boxes */
@@ -733,6 +856,8 @@
     font-size: 13px;
     line-height: 1.55;
     border: 1px solid transparent;
+    width: 100%;
+    min-width: 0;
   }
   .alert-info { background: var(--primary-light); border-color: #bfdbfe; color: #1e3a8a; }
   .alert-success { background: var(--emerald-light); border-color: #a7f3d0; color: #065f46; }
@@ -749,18 +874,19 @@
     font-size: 12.5px;
   }
 
-  /* Bottom Tab Bar (iPhone < 768px) */
+  /* Bottom Tab Bar (Mobile & Tablet < 1024px) */
   .bottom-nav {
     position: fixed;
     bottom: 0;
     left: 0;
     right: 0;
+    width: 100%;
     background: rgba(255, 255, 255, 0.96);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     border-top: 1px solid var(--border);
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     padding: 6px 4px calc(6px + var(--safe-bottom));
     z-index: 30;
   }
@@ -772,10 +898,14 @@
     justify-content: center;
     gap: 3px;
     min-height: 48px;
+    min-width: 0;
     font-size: 11px;
     font-weight: 600;
     color: var(--text-muted);
     border-radius: 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .tab-btn.active {
@@ -784,7 +914,7 @@
   }
 
   /* Views */
-  .view-section { display: none; }
+  .view-section { display: none; min-width: 0; width: 100%; }
   .view-section.active { display: flex; flex-direction: column; gap: 16px; }
 
   /* Toast */
@@ -808,7 +938,7 @@
     text-align: center;
   }
 
-  @media (min-width: 768px) {
+  @media (min-width: 1024px) {
     .toast { bottom: 28px; }
   }
 
@@ -855,7 +985,10 @@
   }
 
   .table-wrap {
+    width: 100%;
+    max-width: 100%;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
   }
@@ -885,7 +1018,7 @@
 <body>
 
 <div class="app-shell">
-  <!-- Left Sidebar (iPad 11" / Desktop) -->
+  <!-- Left Sidebar (Desktop & iPad Landscape >= 1024px) -->
   <aside class="sidebar">
     <div class="brand">
       <div class="brand-icon">
@@ -893,7 +1026,7 @@
           <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
         </svg>
       </div>
-      <div>
+      <div style="min-width:0;">
         <div class="brand-title">공군 휴가 워크스페이스</div>
         <div class="brand-sub">오늘 날짜 자동 동기화</div>
       </div>
@@ -930,7 +1063,7 @@
       <button class="btn btn-primary btn-sm" style="width:100%" onclick="exportHtmlSnapshot()">
         HTML 파일로 저장 (데이터 포함)
       </button>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+      <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px;">
         <button class="btn btn-outline btn-sm" onclick="exportJsonFile()">JSON 저장</button>
         <button class="btn btn-outline btn-sm" onclick="triggerImportFile()">불러오기</button>
       </div>
@@ -968,25 +1101,25 @@
         <!-- Hero Service Progress -->
         <div class="hero-card">
           <div class="hero-top">
-            <div>
+            <div class="hero-summary-col">
               <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
                 <span class="rank-badge" id="hero-rank">이병</span>
                 <span style="font-size:12px; opacity:0.88;" id="hero-period">2026.08.31 ~ 2028.05.30</span>
               </div>
-              <div style="display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;">
-                <div style="font-size:24px; font-weight:800; letter-spacing:-0.02em;" id="hero-dday">전역까지 D-639</div>
-                <div style="font-size:18px; font-weight:800; color:#7dd3fc;" id="hero-pct-badge">(0.0%)</div>
+              <div style="display:flex; align-items:baseline; gap:8px; flex-wrap:wrap;">
+                <div style="font-size:clamp(21px, 3vw, 25px); font-weight:800; letter-spacing:-0.02em;" id="hero-dday">전역까지 D-639</div>
+                <div style="font-size:clamp(16px, 2.2vw, 19px); font-weight:800; color:#7dd3fc;" id="hero-pct-badge">(0.0%)</div>
               </div>
             </div>
 
             <div class="hero-date-controls">
               <div class="hero-date-field">
-                <label for="hero-enlist-input">입대일 설정 (전역일 자동계산)</label>
+                <label for="hero-enlist-input">입대일 (전역일 자동계산)</label>
                 <input type="date" id="hero-enlist-input" class="hero-date-input" onchange="onEnlistDateChange(this.value)">
               </div>
               <div class="hero-date-field">
                 <label for="ref-date-input">기준 날짜 (오늘 자동반영)</label>
-                <div style="display:flex; gap:5px; align-items:center;">
+                <div class="hero-ref-row">
                   <input type="date" id="ref-date-input" class="hero-date-input" onchange="updateRefDate(this.value)">
                   <button type="button" class="hero-today-btn" onclick="resetRefDateToToday()" title="실제 오늘 날짜로 되돌리기">오늘</button>
                 </div>
@@ -997,14 +1130,14 @@
           <div class="progress-track">
             <div class="progress-fill" id="hero-progress-bar" style="width:0%"></div>
           </div>
-          <div style="display:flex; justify-content:space-between; font-size:12px; opacity:0.92;">
+          <div class="hero-footer-meta">
             <span id="hero-served-text">입대일 기준 복무 0일 / 총 639일</span>
             <span id="hero-pct-text" style="font-weight:800;">복무율 0.0%</span>
           </div>
         </div>
 
         <!-- Performance Pass 4-Metric Cards -->
-        <div>
+        <div style="min-width:0;">
           <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
             <span style="font-size:14px; font-weight:800; color:var(--text);">성과제 외박 현황 (<span id="dash-perf-type-label">8주 3박 4일</span> · 기산일 <span id="dash-perf-start-label">2026-10-05</span>)</span>
             <span class="badge b-indigo" id="dash-next-perf-dday">다음 주기 D-0</span>
@@ -1034,7 +1167,7 @@
         </div>
 
         <!-- Leave Balances Grid -->
-        <div>
+        <div style="min-width:0;">
           <div style="font-size:14px; font-weight:800; color:var(--text); margin-bottom:8px;">휴가 종류별 잔여 일수 (오늘 날짜 기준)</div>
           <div class="grid-4">
             <div class="stat-card">
@@ -1092,7 +1225,7 @@
           <!-- Trip Creator -->
           <div class="card">
             <div class="card-header">
-              <div>
+              <div style="min-width:0; flex:1;">
                 <div class="card-title">새 출타 일정 등록 &amp; 조합 계산</div>
                 <div class="card-sub">성과제는 1회 단위(예: 4일)로 일괄 차감되며 분할 사용이 불가합니다.</div>
               </div>
@@ -1124,7 +1257,7 @@
               </div>
             </div>
 
-            <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 12px; background:var(--primary-light); border-radius:var(--radius-sm); margin-bottom:12px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; padding:10px 12px; background:var(--primary-light); border-radius:var(--radius-sm); margin-bottom:12px;">
               <span style="font-weight:700; font-size:13px; color:var(--primary-dark);">선택 기간 총 출타 일수</span>
               <span style="font-weight:800; font-size:16px; color:var(--primary);" id="trip-total-label">3박 4일 (총 4일)</span>
             </div>
@@ -1200,7 +1333,7 @@
           </div>
 
           <!-- TMO Rules & Registered Trips -->
-          <div style="display:flex; flex-direction:column; gap:16px;">
+          <div style="display:flex; flex-direction:column; gap:16px; min-width:0;">
             <div class="card">
               <div class="card-header">
                 <div class="card-title">TMO (왕복 후급증) 발행 규정 안내</div>
@@ -1231,7 +1364,7 @@
         <!-- Performance Pass Config & Used Deduction -->
         <div class="card">
           <div class="card-header">
-            <div>
+            <div style="min-width:0; flex:1;">
               <div class="card-title">성과제 외박 주기 및 기산일 설정</div>
               <div class="card-sub">기산일 당일에는 성과제가 없으며, 기산일로부터 설정한 주기(예: 8주)가 지난 날 첫 번째 성과제가 발생합니다.</div>
             </div>
@@ -1247,12 +1380,12 @@
               </select>
             </div>
             <div class="field">
-              <label>성과제 기산일 (직접 입력 · 주기 카운트 시작일)</label>
+              <label>성과제 기산일 (직접 입력 · 주기 시작일)</label>
               <input type="date" id="perf-start-date" class="input" onchange="saveBaseSettings()">
             </div>
             <div class="field">
               <label>주기(주) / 1회 일수(일)</label>
-              <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+              <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px;">
                 <input type="number" id="perf-weeks" class="input" min="1" max="24" onchange="saveBaseSettings()">
                 <input type="number" id="perf-days" class="input" min="1" max="10" onchange="saveBaseSettings()">
               </div>
@@ -1296,7 +1429,7 @@
           <!-- Consolation Leave Direct Input -->
           <div class="card">
             <div class="card-header">
-              <div>
+              <div style="min-width:0; flex:1;">
                 <div class="card-title" style="color:var(--teal);">위로휴가 직접 기입</div>
                 <div class="card-sub">받은 날짜와 일수, 사유를 직접 입력해 관리합니다.</div>
               </div>
@@ -1325,7 +1458,7 @@
           <!-- Reward Leave Input & 6-Month Expiration -->
           <div class="card">
             <div class="card-header">
-              <div>
+              <div style="min-width:0; flex:1;">
                 <div class="card-title" style="color:var(--violet);">포상휴가 기입 (6개월 만료 자동 추적)</div>
                 <div class="card-sub">수령일로부터 6개월 내 사용 원칙 (복무 중 최대 18일)</div>
               </div>
@@ -1385,9 +1518,9 @@
       <section id="view-calendar" class="view-section">
         <div class="card">
           <div class="cal-header">
-            <div style="display:flex; align-items:center; gap:8px;">
+            <div class="cal-nav-group">
               <button class="btn btn-outline btn-sm" onclick="moveCalMonth(-1)">◀ 이전 달</button>
-              <h2 style="margin:0; font-size:18px; font-weight:800;" id="cal-month-title">2026년 12월</h2>
+              <h2 style="margin:0; font-size:clamp(16px, 2.5vw, 19px); font-weight:800;" id="cal-month-title">2026년 12월</h2>
               <button class="btn btn-outline btn-sm" onclick="moveCalMonth(1)">다음 달 ▶</button>
             </div>
             <div style="display:flex; gap:6px;">
@@ -1446,7 +1579,7 @@
               <button class="btn btn-emerald" style="width:100%;" onclick="shareHtmlSnapshot()">
                 2. iOS 공유 시트로 [파일에 저장] (아이패드·아이폰 추천)
               </button>
-              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px;">
                 <button class="btn btn-outline" onclick="exportJsonFile()">JSON 백업 저장</button>
                 <button class="btn btn-outline" onclick="triggerImportFile()">HTML / JSON 불러오기</button>
               </div>
@@ -1465,7 +1598,7 @@
               메모 앱이나 메신저로 기기 간 데이터를 옮길 때 백업 코드를 복사해 붙여넣으세요.
             </p>
             <textarea id="backup-code-area" class="code-box" placeholder="여기에 백업 코드가 생성되거나, 복사한 코드를 붙여넣어 복원합니다."></textarea>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
+            <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; margin-top:8px;">
               <button class="btn btn-soft" onclick="copyBackupCode()">백업 코드 생성·복사</button>
               <button class="btn btn-outline" onclick="restoreFromBackupCode()">코드로 데이터 복원</button>
             </div>
@@ -1499,7 +1632,7 @@
   </div>
 </div>
 
-<!-- Bottom Navigation (iPhone < 768px) -->
+<!-- Bottom Navigation (Mobile & Tablet < 1024px) -->
 <nav class="bottom-nav">
   <button class="tab-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
@@ -1555,7 +1688,6 @@
 
   // ==================== KOREAN PUBLIC HOLIDAYS (2025~2029) ====================
   const KR_HOLIDAYS = {
-    // 2025
     '2025-01-01': '신정',
     '2025-01-27': '임시공휴일',
     '2025-01-28': '설날 연휴',
@@ -1576,7 +1708,6 @@
     '2025-10-09': '한글날',
     '2025-12-25': '성탄절',
 
-    // 2026
     '2026-01-01': '신정',
     '2026-02-16': '설날 연휴',
     '2026-02-17': '설날',
@@ -1598,7 +1729,6 @@
     '2026-10-09': '한글날',
     '2026-12-25': '성탄절',
 
-    // 2027
     '2027-01-01': '신정',
     '2027-02-06': '설날 연휴',
     '2027-02-07': '설날',
@@ -1620,7 +1750,6 @@
     '2027-12-25': '성탄절',
     '2027-12-27': '대체공휴일(성탄절)',
 
-    // 2028
     '2028-01-01': '신정',
     '2028-01-26': '설날 연휴',
     '2028-01-27': '설날',
@@ -1638,7 +1767,6 @@
     '2028-10-09': '한글날',
     '2028-12-25': '성탄절',
 
-    // 2029
     '2029-01-01': '신정',
     '2029-02-12': '설날 연휴',
     '2029-02-13': '설날',
@@ -1815,7 +1943,6 @@
       state = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), chosen);
     }
 
-    // 앱 실행 시 항상 오늘 날짜가 즉시 반영되도록 설정
     state.refDate = getTodayYMD();
 
     if (storageAvailable) {
@@ -2089,7 +2216,6 @@
     const stepDays = Math.max(1, Number(state.perfWeeks) || 8) * 7;
     const passDays = Math.max(1, Number(state.perfDays) || 4);
 
-    // 기산일(perfStartDate)에는 0개이며, 첫 주기가 경과한 날(기산일 + stepDays)에 1회차 발생
     let cur = addDays(state.perfStartDate, stepDays);
     let idx = 1;
     while (cur && cur <= state.dischargeDate && idx <= 40) {
@@ -2109,30 +2235,24 @@
     const cycles = getPerformanceCycles();
     const passDays = Math.max(1, Number(state.perfDays) || 4);
 
-    // 오늘 날짜(refDate)까지 누적 발생한 성과제 개수
     const perfEarnedCount = cycles.filter(c => c.earned).length;
     const perfTotalServiceCount = cycles.length;
 
-    // 사용한 성과제 개수 = 출타 일정에서 사용한 횟수 + 직접 차감 입력 횟수
     const tripPerfUsedCount = state.trips.reduce((sum, t) => sum + (Number(t.perfCount) || 0), 0);
     const manualPerfUsedCount = Math.max(0, Number(state.manualPerfUsed) || 0);
     const perfUsedCount = tripPerfUsedCount + manualPerfUsedCount;
 
-    // 오늘 날짜 기준 실제 사용 가능한 성과제 개수 (사용한 개수는 포함하지 않음)
     const perfAvailCount = Math.max(0, perfEarnedCount - perfUsedCount);
     const perfFutureCount = Math.max(0, perfTotalServiceCount - perfEarnedCount);
     const perfRemainTotalCount = Math.max(0, perfTotalServiceCount - perfUsedCount);
 
-    // Annual leave
     const annualUsed = state.trips.reduce((sum, t) => sum + (Number(t.annualDays) || 0), 0);
     const annualAvail = Math.max(0, (Number(state.annualTotal) || 28) - annualUsed);
 
-    // Consolation leave
     const consolTotal = state.consolLeaves.reduce((sum, c) => sum + (Number(c.days) || 0), 0);
     const consolUsed = state.trips.reduce((sum, t) => sum + (Number(t.consolDays) || 0), 0);
     const consolAvail = Math.max(0, consolTotal - consolUsed);
 
-    // Reward leave with 6-month FIFO simulation
     const sortedRewards = [...state.rewardLeaves]
       .map(r => ({
         ...r,
@@ -2230,7 +2350,6 @@
       };
     }
 
-    // 규정 3: 1, 2의 어떤 형태로든 연가가 1일이라도 붙는 경우 후급증 미발행
     if (hasAnnual) {
       return {
         eligible: false,
@@ -2240,7 +2359,6 @@
       };
     }
 
-    // 규정 1: 포상, 위로, 청원, 포상+위로, 포상+청원, 위로+청원, 포상+위로+청원휴가 -> 왕복 후급증 발행
     if (!hasPerf && (hasReward || hasConsol || hasSpecial)) {
       const labels = [];
       if (hasReward) labels.push('포상');
@@ -2254,7 +2372,6 @@
       };
     }
 
-    // 규정 2: 성과제 외박+포상, 성과제 외박+위로, 성과제 외박+포상+위로휴가 -> 왕복 후급증 발행
     if (hasPerf && (hasReward || hasConsol)) {
       const labels = ['성과제 외박'];
       if (hasReward) labels.push('포상');
@@ -2268,7 +2385,6 @@
       };
     }
 
-    // 성과제 외박 단독 (또는 성과제 + 청원만 있는 경우)
     return {
       eligible: false,
       level: 'danger',
@@ -2316,7 +2432,6 @@
     document.getElementById('hero-served-text').textContent = `입대일(${state.enlistDate}) 기준 복무 ${servedDays}일 / 총 ${totalServiceDays}일`;
     document.getElementById('hero-pct-text').textContent = `복무율 ${pctStr}%`;
 
-    // Performance 4 metrics
     const passNights = Math.max(0, bal.passDays - 1);
     document.getElementById('dash-perf-type-label').textContent = `${state.perfWeeks}주 ${passNights}박 ${bal.passDays}일`;
     document.getElementById('dash-perf-start-label').textContent = state.perfStartDate;
@@ -2337,7 +2452,6 @@
     document.getElementById('stat-perf-remain-total').textContent = `${bal.perfRemainTotalCount}회`;
     document.getElementById('stat-perf-future-desc').textContent = `향후 발생 예정 ${bal.perfFutureCount}회 포함`;
 
-    // Leave balances
     document.getElementById('stat-annual-avail').textContent = `${bal.annualAvail}일`;
     document.getElementById('stat-annual-desc').textContent = `총 ${state.annualTotal}일 중 ${bal.annualUsed}일 사용`;
 
@@ -2352,7 +2466,6 @@
     document.getElementById('stat-total-avail').textContent = `${bal.totalAvailNow}일`;
     document.getElementById('stat-total-future').textContent = `미래 성과제 포함 총 ${bal.totalFutureAll}일`;
 
-    // Reward alerts
     const rewardBox = document.getElementById('dash-reward-alerts');
     const activeRewards = bal.rewardBreakdown.filter(r => r.remaining > 0);
     if (activeRewards.length === 0) {
@@ -2378,7 +2491,6 @@
       }).join('');
     }
 
-    // Upcoming trips
     const tripBox = document.getElementById('dash-upcoming-trips');
     const upcoming = [...state.trips]
       .filter(t => t.endDate >= state.refDate)
@@ -2830,7 +2942,6 @@
     pushEv(milestones.cplDate, { type: 'milestone', color: 'b-emerald', label: '상병 진급' });
     pushEv(milestones.sgtDate, { type: 'milestone', color: 'b-emerald', label: '병장 진급' });
 
-    // 성과제 기산일(시작점) 표시
     if (state.perfStartDate) {
       pushEv(state.perfStartDate, {
         type: 'perf-start',
@@ -2840,7 +2951,6 @@
       });
     }
 
-    // 기산일 + 주기 경과 후 실제 성과제 발생일 표시
     for (const c of getPerformanceCycles()) {
       pushEv(c.date, {
         type: 'perf',
@@ -2900,7 +3010,7 @@
 
       const pillsHtml = allItems.slice(0, 3).map(ev =>
         `<div class="cal-pill ${ev.color}">${escapeHtml(ev.label)}</div>`
-      ).join('') + (allItems.length > 3 ? `<div style="font-size:10px; color:var(--text-muted);">+${allItems.length - 3}건</div>` : '');
+      ).join('') + (allItems.length > 3 ? `<div style="font-size:10px; color:var(--text-muted); line-height:1.1;">+${allItems.length - 3}건</div>` : '');
 
       const dayNumClass = (dow === 0 || holidayName) ? 'red-day' : (dow === 6 ? 'blue-day' : '');
 
@@ -2908,7 +3018,7 @@
         <div class="cal-cell ${isOther ? 'other-month' : ''} ${holidayName ? 'is-holiday' : ''} ${isToday ? 'is-today' : ''} ${isSelected ? 'is-selected' : ''}" onclick="selectCalDate('${ymd}')">
           <div class="cal-day-num ${dayNumClass}">
             <span>${d.getDate()}</span>
-            ${isToday ? '<span style="font-size:9px; color:var(--primary);">오늘</span>' : ''}
+            ${isToday ? '<span class="cal-today-tag" style="font-size:9px; color:var(--primary);">오늘</span>' : ''}
           </div>
           ${pillsHtml}
         </div>
