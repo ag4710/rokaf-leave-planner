@@ -71,9 +71,23 @@
     max-width: 100%;
   }
 
-  input[type="date"] {
-    min-inline-size: 0;
+  /* iOS Safari Native Input & Date Reset */
+  input[type="date"],
+  input[type="number"],
+  input[type="text"],
+  select {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
     width: 100%;
+    min-width: 0;
+    min-inline-size: 0;
+    max-width: 100%;
+    margin: 0;
+  }
+
+  input[type="date"]::-webkit-date-and-time-value {
+    text-align: left;
   }
 
   button {
@@ -309,9 +323,9 @@
   }
 
   .btn-sm {
-    min-height: 34px;
-    padding: 6px 10px;
-    font-size: 12px;
+    min-height: 36px;
+    padding: 6px 11px;
+    font-size: 12.5px;
     border-radius: 8px;
   }
 
@@ -372,7 +386,6 @@
     width: 100%;
   }
 
-  /* 2 columns when no sidebar (>= 820px), 2 columns with sidebar (>= 1140px) */
   @media (min-width: 820px) and (max-width: 1023px), (min-width: 1140px) {
     .grid-2 {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -392,7 +405,6 @@
     }
   }
 
-  /* 4 columns only when actual content width can comfortably fit 4 cards */
   @media (min-width: 700px) and (max-width: 1023px), (min-width: 1120px) {
     .grid-4 {
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -404,7 +416,7 @@
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: clamp(13px, 2vw, 18px);
+    padding: clamp(14px, 2vw, 18px);
     box-shadow: var(--shadow-sm);
     min-width: 0;
     width: 100%;
@@ -495,27 +507,30 @@
 
   .hero-date-controls {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
     flex: 1 1 320px;
     width: 100%;
     min-width: 0;
   }
 
+  @media (max-width: 440px) {
+    .hero-date-controls {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
   .hero-date-field {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 5px;
     min-width: 0;
   }
 
   .hero-date-field label {
-    font-size: 11px;
+    font-size: 11.5px;
     font-weight: 700;
-    opacity: 0.9;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    opacity: 0.92;
   }
 
   .hero-ref-row {
@@ -527,13 +542,14 @@
   }
 
   .hero-date-input {
-    min-height: 38px;
-    padding: 4px 10px;
+    height: 40px;
+    line-height: 38px;
+    padding: 0 10px;
     font-size: 14px;
     font-weight: 700;
     border-radius: 9px;
     border: 1px solid rgba(255, 255, 255, 0.25);
-    background: rgba(255, 255, 255, 0.96);
+    background-color: rgba(255, 255, 255, 0.97);
     color: #0f172a;
     width: 100%;
     min-width: 0;
@@ -541,9 +557,9 @@
   }
 
   .hero-today-btn {
-    min-height: 38px;
-    padding: 4px 11px;
-    font-size: 12px;
+    height: 40px;
+    padding: 0 12px;
+    font-size: 12.5px;
     font-weight: 700;
     border-radius: 9px;
     background: rgba(255, 255, 255, 0.16);
@@ -594,7 +610,7 @@
     opacity: 0.92;
   }
 
-  /* Intrinsic Responsive Forms */
+  /* Predictable, Aligned Form Grids */
   .form-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -602,12 +618,74 @@
     width: 100%;
   }
 
-  .form-grid-2 {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
+  /* 2 equal columns (e.g. Start Date + End Date, Enlist Date + Discharge Date) */
+  .form-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
   }
 
-  .form-grid-3 {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+  /* Date + Days pair (62% / 38% on mobile, equal in 3-col desktop) */
+  .form-date-days {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: 10px;
+    width: 100%;
+  }
+
+  /* 3-field entry form: Date + Days on row 1, Note full width on row 2 (mobile), 3-col on wide screen */
+  .form-entry-3 {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: 10px;
+    width: 100%;
+  }
+  .form-entry-3 .field-span-full {
+    grid-column: 1 / -1;
+  }
+
+  @media (min-width: 640px) {
+    .form-entry-3 {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.75fr) minmax(0, 1.45fr);
+    }
+    .form-entry-3 .field-span-full {
+      grid-column: auto;
+    }
+  }
+
+  /* Base info 3-field form: Enlist + Discharge on row 1, Annual Leave full width on row 2 (mobile), 3-col on wide screen */
+  .form-base-3 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+  }
+  .form-base-3 .field-span-full {
+    grid-column: 1 / -1;
+  }
+
+  @media (min-width: 640px) {
+    .form-base-3 {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr);
+    }
+    .form-base-3 .field-span-full {
+      grid-column: auto;
+    }
+  }
+
+  /* Planner title + distance: stacked cleanly on narrow mobile, 2-col >= 540px */
+  .form-split-540 {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    width: 100%;
+  }
+
+  @media (min-width: 540px) {
+    .form-split-540 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   .field {
@@ -622,19 +700,33 @@
     font-size: 12px;
     font-weight: 700;
     color: var(--text-sub);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .input, .select {
     width: 100%;
     min-width: 0;
-    min-height: 44px;
-    padding: 9px 12px;
+    height: 44px;
+    line-height: 42px;
+    padding: 0 12px;
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-sm);
-    background: var(--surface);
+    background-color: var(--surface);
     color: var(--text);
+    font-size: 15px;
     outline: none;
-    transition: border-color 0.15s;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  .select {
+    padding-right: 34px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 16px 16px;
+    text-overflow: ellipsis;
   }
 
   .input:focus, .select:focus {
@@ -642,7 +734,7 @@
     box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
   }
 
-  /* Stepper (Wraps cleanly on narrow widths without squishing) */
+  /* Stepper */
   .stepper-row {
     display: flex;
     align-items: center;
@@ -759,27 +851,53 @@
     margin-top: 3px;
   }
 
-  /* Calendar (Strictly Equal 7 Columns Across All Ratios) */
-  .cal-header {
+  /* Calendar Header (Two Clean Rows: Month Nav + Quick Jump Bar) */
+  .cal-header-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    width: 100%;
+  }
+
+  .cal-month-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    flex-wrap: wrap;
     gap: 8px;
-    margin-bottom: 12px;
+    width: 100%;
   }
 
-  .cal-nav-group {
+  .cal-month-title {
+    margin: 0;
+    font-size: clamp(17px, 3vw, 20px);
+    font-weight: 800;
+    text-align: center;
+    letter-spacing: -0.02em;
+    flex: 1 1 auto;
+    white-space: nowrap;
+  }
+
+  .cal-quick-bar {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 8px;
-    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .cal-quick-hint {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 600;
   }
 
   .cal-grid {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: clamp(2px, 0.6vw, 6px);
+    gap: clamp(3px, 0.7vw, 6px);
     width: 100%;
   }
 
@@ -797,7 +915,7 @@
   .cal-cell {
     min-width: 0;
     width: 100%;
-    min-height: clamp(64px, 11vw, 102px);
+    min-height: clamp(66px, 11vw, 102px);
     border: 1px solid var(--border);
     border-radius: 8px;
     padding: clamp(3px, 0.7vw, 6px);
@@ -1232,7 +1350,7 @@
               <button class="btn btn-soft btn-sm" onclick="autoAllocateTrip()">자동 배분</button>
             </div>
 
-            <div class="form-grid form-grid-2" style="margin-bottom:12px;">
+            <div class="form-pair" style="margin-bottom:12px;">
               <div class="field">
                 <label>출발일</label>
                 <input type="date" id="trip-start" class="input" onchange="onTripDateChange()">
@@ -1243,7 +1361,7 @@
               </div>
             </div>
 
-            <div class="form-grid form-grid-2" style="margin-bottom:12px;">
+            <div class="form-split-540" style="margin-bottom:12px;">
               <div class="field">
                 <label>출타 명칭 / 메모</label>
                 <input type="text" id="trip-title" class="input" placeholder="예: 성과제 외박 + 포상휴가">
@@ -1369,7 +1487,7 @@
               <div class="card-sub">기산일 당일에는 성과제가 없으며, 기산일로부터 설정한 주기(예: 8주)가 지난 날 첫 번째 성과제가 발생합니다.</div>
             </div>
           </div>
-          <div class="form-grid form-grid-3" style="margin-bottom:12px;">
+          <div class="form-split-540" style="margin-bottom:12px;">
             <div class="field">
               <label>성과제 종류 선택</label>
               <select id="perf-preset" class="select" onchange="onPerfPresetChange(this.value)">
@@ -1383,12 +1501,15 @@
               <label>성과제 기산일 (직접 입력 · 주기 시작일)</label>
               <input type="date" id="perf-start-date" class="input" onchange="saveBaseSettings()">
             </div>
+          </div>
+          <div class="form-pair" style="margin-bottom:12px;">
             <div class="field">
-              <label>주기(주) / 1회 일수(일)</label>
-              <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px;">
-                <input type="number" id="perf-weeks" class="input" min="1" max="24" onchange="saveBaseSettings()">
-                <input type="number" id="perf-days" class="input" min="1" max="10" onchange="saveBaseSettings()">
-              </div>
+              <label>발생 주기 (주 단위)</label>
+              <input type="number" id="perf-weeks" class="input" min="1" max="24" onchange="saveBaseSettings()">
+            </div>
+            <div class="field">
+              <label>1회 부여 일수 (일)</label>
+              <input type="number" id="perf-days" class="input" min="1" max="10" onchange="saveBaseSettings()">
             </div>
           </div>
 
@@ -1436,7 +1557,7 @@
               <button class="btn btn-soft btn-sm" onclick="presetMonthlyConsolation()">매월 2일 일괄</button>
             </div>
 
-            <div class="form-grid form-grid-3" style="margin-bottom:10px;">
+            <div class="form-entry-3" style="margin-bottom:10px;">
               <div class="field">
                 <label>받은 날짜</label>
                 <input type="date" id="consol-date" class="input">
@@ -1445,7 +1566,7 @@
                 <label>일수 (일)</label>
                 <input type="number" id="consol-days" class="input" min="1" max="15" value="2">
               </div>
-              <div class="field">
+              <div class="field field-span-full">
                 <label>사유</label>
                 <input type="text" id="consol-note" class="input" placeholder="예: 12월 정기 위로">
               </div>
@@ -1465,7 +1586,7 @@
               <span class="badge b-violet" id="reward-cap-badge">0 / 18일</span>
             </div>
 
-            <div class="form-grid form-grid-3" style="margin-bottom:10px;">
+            <div class="form-entry-3" style="margin-bottom:10px;">
               <div class="field">
                 <label>받은 날 (수령일)</label>
                 <input type="date" id="reward-date" class="input" onchange="previewRewardExpiry()">
@@ -1474,7 +1595,7 @@
                 <label>일수 (일)</label>
                 <input type="number" id="reward-days" class="input" min="1" max="10" value="2">
               </div>
-              <div class="field">
+              <div class="field field-span-full">
                 <label>포상 사유</label>
                 <input type="text" id="reward-note" class="input" placeholder="예: 훈련 유공 / 자격증">
               </div>
@@ -1493,16 +1614,16 @@
           <div class="card-header">
             <div class="card-title">복무 기본 정보 및 정기휴가(연가) 설정</div>
           </div>
-          <div class="form-grid form-grid-3">
+          <div class="form-base-3">
             <div class="field">
-              <label>입대일 (변경 시 전역일 자동계산)</label>
+              <label>입대일 (전역일 자동계산)</label>
               <input type="date" id="set-enlist" class="input" onchange="onEnlistDateChange(this.value)">
             </div>
             <div class="field">
-              <label>전역일 (공군 21개월 기준 자동산출)</label>
+              <label>전역일 (공군 21개월 기준)</label>
               <input type="date" id="set-discharge" class="input" onchange="saveBaseSettings()">
             </div>
-            <div class="field">
+            <div class="field field-span-full">
               <label>정기휴가(연가) 총 일수</label>
               <select id="set-annual-total" class="select" onchange="saveBaseSettings()">
                 <option value="28">일반지역 (총 28일: 일병10/상병8/병장10)</option>
@@ -1517,14 +1638,15 @@
       <!-- ==================== TAB 4: CALENDAR ==================== -->
       <section id="view-calendar" class="view-section">
         <div class="card">
-          <div class="cal-header">
-            <div class="cal-nav-group">
+          <div class="cal-header-wrap">
+            <div class="cal-month-bar">
               <button class="btn btn-outline btn-sm" onclick="moveCalMonth(-1)">◀ 이전 달</button>
-              <h2 style="margin:0; font-size:clamp(16px, 2.5vw, 19px); font-weight:800;" id="cal-month-title">2026년 12월</h2>
+              <h2 class="cal-month-title" id="cal-month-title">2026년 12월</h2>
               <button class="btn btn-outline btn-sm" onclick="moveCalMonth(1)">다음 달 ▶</button>
             </div>
-            <div style="display:flex; gap:6px;">
-              <button class="btn btn-soft btn-sm" onclick="jumpCalToRef()">오늘(기준일) 이동</button>
+            <div class="cal-quick-bar">
+              <span class="cal-quick-hint">날짜를 눌러 상세 일정을 확인하세요</span>
+              <button class="btn btn-soft btn-sm" onclick="jumpCalToRef()">오늘(기준일)로 이동</button>
             </div>
           </div>
 
