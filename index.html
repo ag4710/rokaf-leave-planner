@@ -61,7 +61,7 @@
 
   input, select, textarea, button {
     font-family: inherit;
-    font-size: 16px; /* Prevents iOS Safari auto-zoom on focus */
+    font-size: 16px;
   }
 
   button {
@@ -428,9 +428,54 @@
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    gap: 12px;
+    gap: 14px;
     flex-wrap: wrap;
     margin-bottom: 14px;
+  }
+
+  .hero-date-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: flex-end;
+  }
+
+  .hero-date-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .hero-date-field label {
+    font-size: 11px;
+    font-weight: 700;
+    opacity: 0.88;
+  }
+
+  .hero-date-input {
+    min-height: 36px;
+    padding: 4px 10px;
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.96);
+    color: #0f172a;
+    width: 150px;
+  }
+
+  .hero-today-btn {
+    min-height: 36px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #fff;
+  }
+  .hero-today-btn:active {
+    background: rgba(255, 255, 255, 0.28);
   }
 
   .rank-badge {
@@ -447,7 +492,7 @@
 
   .progress-track {
     width: 100%;
-    height: 10px;
+    height: 12px;
     background: rgba(255, 255, 255, 0.16);
     border-radius: 999px;
     overflow: hidden;
@@ -544,10 +589,10 @@
   .step-btn:active { background: var(--primary-light); color: var(--primary); }
 
   .step-val {
-    min-width: 54px;
+    min-width: 64px;
     text-align: center;
     font-weight: 800;
-    font-size: 15px;
+    font-size: 14px;
   }
 
   /* Badges */
@@ -682,7 +727,7 @@
     padding: 12px 14px;
     border-radius: var(--radius-sm);
     font-size: 13px;
-    line-height: 1.5;
+    line-height: 1.55;
     border: 1px solid transparent;
   }
   .alert-info { background: var(--primary-light); border-color: #bfdbfe; color: #1e3a8a; }
@@ -690,7 +735,17 @@
   .alert-warn { background: var(--amber-light); border-color: #fde68a; color: #92400e; }
   .alert-danger { background: var(--rose-light); border-color: #fecdd3; color: #9f1239; }
 
-  /* Bottom Tab Bar (iPhone 15 < 768px) */
+  /* Rule List inside TMO Box */
+  .rule-list {
+    margin: 6px 0 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 12.5px;
+  }
+
+  /* Bottom Tab Bar (iPhone < 768px) */
   .bottom-nav {
     position: fixed;
     bottom: 0;
@@ -836,7 +891,7 @@
       </div>
       <div>
         <div class="brand-title">공군 휴가 워크스페이스</div>
-        <div class="brand-sub">100% 오프라인 단독 실행</div>
+        <div class="brand-sub">오늘 날짜 자동 동기화</div>
       </div>
     </div>
 
@@ -884,7 +939,7 @@
     <header class="topbar">
       <div class="topbar-left">
         <div class="page-heading" id="topbar-title">종합 대시보드</div>
-        <span id="save-status-pill" class="status-pill saved">● 파일 동기화됨</span>
+        <span id="save-status-pill" class="status-pill saved">● 저장 완료</span>
       </div>
       <div class="topbar-actions">
         <button class="btn btn-primary btn-sm" onclick="exportHtmlSnapshot()" title="현재 데이터가 내장된 HTML 파일을 다운로드합니다">
@@ -900,7 +955,7 @@
       </div>
     </header>
 
-    <!-- Hidden File Importer (Accepts both .json and .html snapshots) -->
+    <!-- Hidden File Importer -->
     <input type="file" id="global-file-input" accept=".json,.html,application/json,text/html" style="display:none" onchange="handleFileImport(event)">
 
     <main class="container">
@@ -912,58 +967,71 @@
             <div>
               <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
                 <span class="rank-badge" id="hero-rank">이병</span>
-                <span style="font-size:12px; opacity:0.85;" id="hero-period">2026.08.31 ~ 2028.05.30</span>
+                <span style="font-size:12px; opacity:0.88;" id="hero-period">2026.08.31 ~ 2028.05.30</span>
               </div>
-              <div style="font-size:22px; font-weight:800; letter-spacing:-0.02em;" id="hero-dday">전역까지 D-639</div>
+              <div style="display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;">
+                <div style="font-size:24px; font-weight:800; letter-spacing:-0.02em;" id="hero-dday">전역까지 D-639</div>
+                <div style="font-size:18px; font-weight:800; color:#7dd3fc;" id="hero-pct-badge">(0.0%)</div>
+              </div>
             </div>
-            <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
-              <label style="font-size:11px; opacity:0.85;">기준 날짜 (시뮬레이션)</label>
-              <input type="date" id="ref-date-input" class="input" style="min-height:36px; padding:4px 10px; font-size:14px; background:rgba(255,255,255,0.95); color:#0f172a; width:155px;" onchange="updateRefDate(this.value)">
+
+            <div class="hero-date-controls">
+              <div class="hero-date-field">
+                <label for="hero-enlist-input">입대일 설정 (전역일 자동계산)</label>
+                <input type="date" id="hero-enlist-input" class="hero-date-input" onchange="onEnlistDateChange(this.value)">
+              </div>
+              <div class="hero-date-field">
+                <label for="ref-date-input">기준 날짜 (오늘 자동반영)</label>
+                <div style="display:flex; gap:5px; align-items:center;">
+                  <input type="date" id="ref-date-input" class="hero-date-input" onchange="updateRefDate(this.value)">
+                  <button type="button" class="hero-today-btn" onclick="resetRefDateToToday()" title="실제 오늘 날짜로 되돌리기">오늘</button>
+                </div>
+              </div>
             </div>
           </div>
 
           <div class="progress-track">
             <div class="progress-fill" id="hero-progress-bar" style="width:0%"></div>
           </div>
-          <div style="display:flex; justify-content:space-between; font-size:12px; opacity:0.9;">
-            <span id="hero-served-text">복무 0일 / 총 639일</span>
-            <span id="hero-pct-text" style="font-weight:800;">0.0%</span>
+          <div style="display:flex; justify-content:space-between; font-size:12px; opacity:0.92;">
+            <span id="hero-served-text">입대일 기준 복무 0일 / 총 639일</span>
+            <span id="hero-pct-text" style="font-weight:800;">복무율 0.0%</span>
           </div>
         </div>
 
         <!-- Performance Pass 4-Metric Cards -->
         <div>
-          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
             <span style="font-size:14px; font-weight:800; color:var(--text);">성과제 외박 현황 (<span id="dash-perf-type-label">8주 3박 4일</span>)</span>
             <span class="badge b-indigo" id="dash-next-perf-dday">다음 주기 D-0</span>
           </div>
           <div class="grid-4">
-            <div class="stat-card">
-              <span class="stat-label">현재까지 받은 수</span>
-              <span class="stat-val" style="color:var(--indigo);" id="stat-perf-earned">0회</span>
-              <span class="stat-desc" id="stat-perf-earned-days">총 0일 누적 발생</span>
-            </div>
-            <div class="stat-card">
-              <span class="stat-label">사용한 성과제 수</span>
-              <span class="stat-val" style="color:var(--text-sub);" id="stat-perf-used">0회</span>
-              <span class="stat-desc" id="stat-perf-used-days">총 0일 사용 완료</span>
-            </div>
-            <div class="stat-card" style="border-color:#c7d2fe; background:var(--indigo-light);">
-              <span class="stat-label" style="color:var(--indigo);">현재 보유 잔여</span>
+            <div class="stat-card" style="border-color:#818cf8; background:var(--indigo-light);">
+              <span class="stat-label" style="color:var(--indigo); font-weight:800;">오늘 기준 사용 가능</span>
               <span class="stat-val" style="color:var(--indigo);" id="stat-perf-avail">0회</span>
-              <span class="stat-desc" style="color:var(--indigo);" id="stat-perf-avail-days">즉시 사용 가능 0일</span>
+              <span class="stat-desc" style="color:var(--indigo); font-weight:700;" id="stat-perf-avail-days">사용 완료 제외 · 0일 가능</span>
             </div>
             <div class="stat-card">
-              <span class="stat-label">전역까지 남은 수</span>
+              <span class="stat-label">오늘까지 누적 발생</span>
+              <span class="stat-val" style="color:var(--text);" id="stat-perf-earned">0회</span>
+              <span class="stat-desc" id="stat-perf-earned-days">총 0일 발생 (사용분 포함)</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">사용 완료 성과제</span>
+              <span class="stat-val" style="color:var(--rose);" id="stat-perf-used">0회</span>
+              <span class="stat-desc" id="stat-perf-used-days">총 0일 사용 (잔여에서 제외됨)</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">전역까지 남은 전체 수</span>
               <span class="stat-val" style="color:var(--emerald);" id="stat-perf-remain-total">11회</span>
-              <span class="stat-desc" id="stat-perf-future-desc">추가 예정 11회 (총 44일)</span>
+              <span class="stat-desc" id="stat-perf-future-desc">향후 발생 예정 11회 포함</span>
             </div>
           </div>
         </div>
 
         <!-- Leave Balances Grid -->
         <div>
-          <div style="font-size:14px; font-weight:800; color:var(--text); margin-bottom:8px;">휴가 종류별 잔여 일수</div>
+          <div style="font-size:14px; font-weight:800; color:var(--text); margin-bottom:8px;">휴가 종류별 잔여 일수 (오늘 날짜 기준)</div>
           <div class="grid-4">
             <div class="stat-card">
               <span class="stat-label">정기휴가 (연가)</span>
@@ -981,9 +1049,9 @@
               <span class="stat-desc" id="stat-reward-desc">6개월 내 유효분 기준</span>
             </div>
             <div class="stat-card">
-              <span class="stat-label">총 가용 출타 일수</span>
+              <span class="stat-label">오늘 기준 총 가용 일수</span>
               <span class="stat-val" style="color:var(--text);" id="stat-total-avail">28일</span>
-              <span class="stat-desc" id="stat-total-future">전역까지 총 72일 가능</span>
+              <span class="stat-desc" id="stat-total-future">미래 성과제 포함 총 72일</span>
             </div>
           </div>
         </div>
@@ -1041,7 +1109,7 @@
             <div class="form-grid form-grid-2" style="margin-bottom:12px;">
               <div class="field">
                 <label>출타 명칭 / 메모</label>
-                <input type="text" id="trip-title" class="input" placeholder="예: 1차 정기휴가 + 성과제">
+                <input type="text" id="trip-title" class="input" placeholder="예: 성과제 외박 + 포상휴가">
               </div>
               <div class="field">
                 <label>이동 거리 요건 (TMO 판정용)</label>
@@ -1062,7 +1130,7 @@
               <div class="stepper-row">
                 <div class="stepper-info">
                   <span style="font-weight:700; font-size:13px; color:var(--indigo);">성과제 외박 (회 단위 일괄 사용)</span>
-                  <span style="font-size:11px; color:var(--text-muted);" id="alloc-perf-hint">1회 = 4일 · 분할 불가 (보유 0회)</span>
+                  <span style="font-size:11px; color:var(--text-muted);" id="alloc-perf-hint">1회 = 4일 · 오늘 기준 사용 가능 0회</span>
                 </div>
                 <div class="stepper-controls">
                   <button type="button" class="step-btn" onclick="adjustAlloc('perfCount', -1)">−</button>
@@ -1097,7 +1165,19 @@
 
               <div class="stepper-row">
                 <div class="stepper-info">
-                  <span style="font-weight:700; font-size:13px; color:var(--primary);">정기휴가 (연가)</span>
+                  <span style="font-weight:700; font-size:13px; color:var(--text-sub);">청원휴가 (경조사·간호 등)</span>
+                  <span style="font-size:11px; color:var(--text-muted);">연가·포상 차감 없음</span>
+                </div>
+                <div class="stepper-controls">
+                  <button type="button" class="step-btn" onclick="adjustAlloc('specialDays', -1)">−</button>
+                  <span class="step-val" id="alloc-special-val">0일</span>
+                  <button type="button" class="step-btn" onclick="adjustAlloc('specialDays', 1)">+</button>
+                </div>
+              </div>
+
+              <div class="stepper-row">
+                <div class="stepper-info">
+                  <span style="font-weight:700; font-size:13px; color:var(--primary);">정기휴가 (연가) — 1일이라도 포함 시 TMO 미발행</span>
                   <span style="font-size:11px; color:var(--text-muted);" id="alloc-annual-hint">잔여 28일</span>
                 </div>
                 <div class="stepper-controls">
@@ -1106,65 +1186,28 @@
                   <button type="button" class="step-btn" onclick="adjustAlloc('annualDays', 1)">+</button>
                 </div>
               </div>
-
-              <div class="stepper-row">
-                <div class="stepper-info">
-                  <span style="font-weight:700; font-size:13px; color:var(--text-sub);">청원휴가 / 공가 (별도 부여)</span>
-                  <span style="font-size:11px; color:var(--text-muted);">연가·포상 차감 없음 (증빙 필요)</span>
-                </div>
-                <div class="stepper-controls">
-                  <button type="button" class="step-btn" onclick="adjustAlloc('specialDays', -1)">−</button>
-                  <span class="step-val" id="alloc-special-val">0일</span>
-                  <button type="button" class="step-btn" onclick="adjustAlloc('specialDays', 1)">+</button>
-                </div>
-              </div>
             </div>
 
             <!-- Allocation Status & Live TMO Verdict -->
             <div id="alloc-balance-box" class="alert alert-info" style="margin-bottom:10px;"></div>
-            <div id="live-tmo-box" class="alert alert-warn" style="margin-bottom:14px;"></div>
+            <div id="live-tmo-box" class="alert alert-info" style="margin-bottom:14px;"></div>
 
             <button class="btn btn-primary" style="width:100%;" onclick="saveTrip()">출타 일정 등록하기</button>
           </div>
 
-          <!-- TMO Policy Settings & Registered Trips -->
+          <!-- TMO Rules & Registered Trips -->
           <div style="display:flex; flex-direction:column; gap:16px;">
             <div class="card">
               <div class="card-header">
-                <div class="card-title">공군 TMO (후급증·여비) 판정 기준 설정</div>
+                <div class="card-title">TMO (왕복 후급증) 발행 규정 안내</div>
               </div>
-              <div class="form-grid" style="margin-bottom:12px;">
-                <div class="field">
-                  <label>부대 TMO 적용 기준 선택</label>
-                  <select id="tmo-policy-mode" class="select" onchange="updateTmoSettings()">
-                    <option value="standard">표준 기준: 연가(1일 이상) 포함 시 왕복 발급 / 단독 외박 미발급</option>
-                    <option value="strict">엄격 기준: 순수 연가 단독 출타만 발급 (외박 혼합 시 미발급)</option>
-                  </select>
-                </div>
-                <div class="form-grid form-grid-2">
-                  <div class="field">
-                    <label>복무 중 정기휴가 TMO 한도</label>
-                    <select id="tmo-max-quota" class="select" onchange="updateTmoSettings()">
-                      <option value="3">연가 여비 3회 이내</option>
-                      <option value="4" selected>연가 여비 4회 이내</option>
-                      <option value="5">연가 여비 5회 이내</option>
-                    </select>
-                  </div>
-                  <div class="field">
-                    <label>격오지·도서 정기외박 특례</label>
-                    <select id="tmo-remote-special" class="select" onchange="updateTmoSettings()">
-                      <option value="no" selected>일반지역 (특례 미적용)</option>
-                      <option value="yes">1~2급 격오지·도서 (외박 TMO 허용)</option>
-                    </select>
-                  </div>
-                </div>
-              </div>
-              <div class="alert alert-info" style="font-size:12px;">
-                <strong>TMO 자동 판정 4단계 로직:</strong><br>
-                ① <b>휴가 성격</b>: 단독 성과제·위로·포상 외박은 미발급(자비 이동). 설정 기준에 따라 연가 포함(또는 연가 단독) 및 청원·공가 시 발급.<br>
-                ② <b>여비 횟수 한도</b>: 등록된 연가 TMO 사용 횟수가 복무 한도(<span id="tmo-used-count-label">0/4회</span>) 이내인지 확인.<br>
-                ③ <b>행정구역 요건</b>: 부대 소재지와 동일 시·군 내 단거리 이동 시 미발급.<br>
-                ④ <b>사전 신청</b>: 출발 전 국방수송정보체계/나라사랑포털 후급 신청 필수.
+              <div class="alert alert-info" style="font-size:12.5px;">
+                <strong>적용 중인 후급증 자동 판정 기준 (3대 원칙):</strong>
+                <ol class="rule-list">
+                  <li><strong>왕복 후급증 발행 (연가 0일 조건):</strong><br>포상, 위로, 청원, 포상+위로, 포상+청원, 위로+청원, 포상+위로+청원휴가</li>
+                  <li><strong>왕복 후급증 발행 (성과제 결합·연가 0일 조건):</strong><br>성과제 외박+포상, 성과제 외박+위로, 성과제 외박+포상+위로휴가<br><span style="color:var(--text-sub);">(※ 성과제 외박 단독 출타는 후급증 미발행)</span></li>
+                  <li><strong style="color:var(--rose);">후급증 미발행 (연가 결합 금지):</strong><br>위 1, 2번의 어떤 형태로든 <strong>연가가 1일이라도 붙는 경우</strong>(및 연가 단독) 후급증이 발행되지 않습니다.</li>
+                </ol>
               </div>
             </div>
 
@@ -1181,12 +1224,12 @@
 
       <!-- ==================== TAB 3: LEAVES MANAGEMENT ==================== -->
       <section id="view-leaves" class="view-section">
-        <!-- Performance Pass Config & Cycle Schedule -->
+        <!-- Performance Pass Config & Used Deduction -->
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">성과제 외박 종류 및 주기 설정</div>
-              <div class="card-sub">기산일로부터 주기마다 1회씩 누적 적립되며, 1회 단위 일수만큼 한 번에 사용합니다.</div>
+              <div class="card-title">성과제 외박 주기 및 사용 내역 관리</div>
+              <div class="card-sub">오늘 날짜까지 발생한 횟수에서 사용한 횟수(출타 등록분 + 직접 차감분)를 제외한 개수만 사용 가능합니다.</div>
             </div>
           </div>
           <div class="form-grid form-grid-3" style="margin-bottom:12px;">
@@ -1201,7 +1244,10 @@
             </div>
             <div class="field">
               <label>성과제 기산일 (1회차 발생일)</label>
-              <input type="date" id="perf-start-date" class="input" onchange="saveBaseSettings()">
+              <div style="display:flex; gap:6px;">
+                <input type="date" id="perf-start-date" class="input" onchange="onManualPerfStartChange(this.value)">
+                <button type="button" class="btn btn-outline btn-sm" onclick="syncPerfStartToEnlist()" title="입대일 + 35일(수료·자대배치일)로 자동 맞춤">입대+35일</button>
+              </div>
             </div>
             <div class="field">
               <label>주기(주) / 1회 일수(일)</label>
@@ -1209,6 +1255,19 @@
                 <input type="number" id="perf-weeks" class="input" min="1" max="24" onchange="saveBaseSettings()">
                 <input type="number" id="perf-days" class="input" min="1" max="10" onchange="saveBaseSettings()">
               </div>
+            </div>
+          </div>
+
+          <!-- Direct Used Performance Pass Counter -->
+          <div class="stepper-row" style="margin-bottom:10px;">
+            <div class="stepper-info">
+              <span style="font-weight:700; font-size:13px; color:var(--rose);">이미 사용한 성과제 수 (직접 차감 입력)</span>
+              <span style="font-size:11px; color:var(--text-muted);" id="perf-used-breakdown-hint">출타 일정 사용 0회 + 직접 차감 0회 = 총 0회 제외됨</span>
+            </div>
+            <div class="stepper-controls">
+              <button type="button" class="step-btn" onclick="adjustManualPerfUsed(-1)">−</button>
+              <span class="step-val" id="manual-perf-used-val">0회</span>
+              <button type="button" class="step-btn" onclick="adjustManualPerfUsed(1)">+</button>
             </div>
           </div>
 
@@ -1223,7 +1282,7 @@
                     <th>회차</th>
                     <th>발생 기준일</th>
                     <th>부여 일수</th>
-                    <th>상태 (기준일 대비)</th>
+                    <th>상태 (오늘 기준)</th>
                   </tr>
                 </thead>
                 <tbody id="perf-cycle-tbody"></tbody>
@@ -1240,7 +1299,7 @@
                 <div class="card-title" style="color:var(--teal);">위로휴가 직접 기입</div>
                 <div class="card-sub">받은 날짜와 일수, 사유를 직접 입력해 관리합니다.</div>
               </div>
-              <button class="btn btn-soft btn-sm" onclick="presetMonthlyConsolation()">11월~매월 2일 일괄</button>
+              <button class="btn btn-soft btn-sm" onclick="presetMonthlyConsolation()">매월 2일 일괄</button>
             </div>
 
             <div class="form-grid form-grid-3" style="margin-bottom:10px;">
@@ -1254,7 +1313,7 @@
               </div>
               <div class="field">
                 <label>사유</label>
-                <input type="text" id="consol-note" class="input" placeholder="예: 11월 정기 위로">
+                <input type="text" id="consol-note" class="input" placeholder="예: 12월 정기 위로">
               </div>
             </div>
             <button class="btn btn-primary" style="width:100%; margin-bottom:14px; background:var(--teal);" onclick="addConsolation()">+ 위로휴가 추가하기</button>
@@ -1302,11 +1361,11 @@
           </div>
           <div class="form-grid form-grid-3">
             <div class="field">
-              <label>입대일</label>
-              <input type="date" id="set-enlist" class="input" onchange="saveBaseSettings()">
+              <label>입대일 (변경 시 전역일 자동계산)</label>
+              <input type="date" id="set-enlist" class="input" onchange="onEnlistDateChange(this.value)">
             </div>
             <div class="field">
-              <label>전역일</label>
+              <label>전역일 (공군 21개월 기준 자동산출)</label>
               <input type="date" id="set-discharge" class="input" onchange="saveBaseSettings()">
             </div>
             <div class="field">
@@ -1327,11 +1386,11 @@
           <div class="cal-header">
             <div style="display:flex; align-items:center; gap:8px;">
               <button class="btn btn-outline btn-sm" onclick="moveCalMonth(-1)">◀ 이전 달</button>
-              <h2 style="margin:0; font-size:18px; font-weight:800;" id="cal-month-title">2026년 10월</h2>
+              <h2 style="margin:0; font-size:18px; font-weight:800;" id="cal-month-title">2026년 12월</h2>
               <button class="btn btn-outline btn-sm" onclick="moveCalMonth(1)">다음 달 ▶</button>
             </div>
             <div style="display:flex; gap:6px;">
-              <button class="btn btn-soft btn-sm" onclick="jumpCalToRef()">기준일 이동</button>
+              <button class="btn btn-soft btn-sm" onclick="jumpCalToRef()">오늘(기준일) 이동</button>
             </div>
           </div>
 
@@ -1368,8 +1427,8 @@
       <!-- ==================== TAB 5: DATA SYNC & GUIDE ==================== -->
       <section id="view-sync" class="view-section">
         <div class="alert alert-info">
-          <strong>단축어 앱 · 파일 뷰어 데이터 보존 핵심 안내:</strong><br>
-          아이패드 <b>단축어(웹 페이지 보기)</b>나 <b>파일 미리보기</b> 환경은 창을 닫으면 브라우저 임시 저장소가 초기화됩니다. 일정을 수정한 뒤 상단 또는 아래의 <b>[HTML 파일로 저장 (데이터 포함)]</b>을 누르면 <b>현재 데이터가 파일 안에 영구 기록된 새 HTML 파일</b>이 저장되므로, 다음에도 그 파일을 열기만 하면 데이터가 그대로 유지됩니다.
+          <strong>데이터 보존 및 백업 안내:</strong><br>
+          웹 브라우저(Safari 홈 화면 앱)에서는 기기 내부 저장소(`localStorage`)에 자동 저장되며, 앱을 열 때마다 <b>오늘 날짜가 자동으로 반영</b>됩니다. 기기를 바꾸거나 파일 형태로 영구 보관하려면 아래 <b>[HTML 파일로 저장 (데이터 포함)]</b> 또는 <b>[JSON 백업 저장]</b>을 이용해 주세요.
         </div>
 
         <div class="grid-2">
@@ -1390,7 +1449,7 @@
                 <button class="btn btn-outline" onclick="triggerImportFile()">HTML / JSON 불러오기</button>
               </div>
               <div style="font-size:12px; color:var(--text-muted);" id="last-export-info">
-                마지막 파일 내보내기: 기록 없음 (수정 후 HTML 또는 JSON으로 저장해 두세요)
+                마지막 파일 내보내기: 기록 없음
               </div>
             </div>
           </div>
@@ -1419,16 +1478,17 @@
           </div>
           <div style="display:flex; flex-direction:column; gap:10px; font-size:13px; color:var(--text-sub);">
             <div>
-              <strong>1. 성과제 외박 계산 규칙:</strong> 설정된 기산일(기본 <code>2026-10-05</code>)부터 주기(기본 <code>8주</code>)마다 1회씩 누적 적립됩니다. 한 번 출타 시 보유한 여러 회분을 연속으로 쓸 수 있으나, <b>1회당 발급 일수(예: 4일) 단위로만 일괄 차감</b>되며 2일씩 분할 사용은 불가합니다.
+              <strong>1. 입대일 및 오늘 날짜 자동 계산:</strong> 대시보드 상단에서 <b>입대일</b>을 지정하면 공군 21개월 복무 기준 전역일이 자동 계산되며, 실행 시점의 <b>오늘 날짜</b>를 기준으로 복무 진행률(%)과 사용 가능 성과제 개수가 즉시 산출됩니다.
             </div>
             <div>
-              <strong>2. 포상휴가 6개월 제한 및 선입선출:</strong> 포상휴가를 받은 날짜를 입력하면 정확히 6개월 뒤 만료일이 자동 계산됩니다. 출타 시 만료일이 가장 임박한 포상휴가부터 우선 차감됩니다.
+              <strong>2. 성과제 외박 계산 규칙:</strong> 설정된 기산일부터 주기(기본 <code>8주</code>)마다 1회씩 누적 적립됩니다. <b>이미 사용한 성과제(출타 일정 등록분 + 직접 차감 입력분)는 사용 가능 개수에서 즉시 제외</b>되며, 1회당 발급 일수(예: 4일) 단위로만 일괄 차감됩니다.
             </div>
             <div>
-              <strong>3. TMO(후급증) 자동 판정:</strong> 단독 성과제 외박은 미발급(자비 이동)으로 판정되며, <b>표준 기준(연가 1일 이상 포함 시 발급)</b>과 <b>엄격 기준(순수 연가 단독 출타만 발급)</b> 중 소속 부대 기준에 맞춰 전환할 수 있습니다.
-            </div>
-            <div>
-              <strong>4. 아이패드 단축어 앱 실행 및 데이터 유지 팁:</strong> 단축어 앱에서 <code>파일</code> → <code>웹 페이지 보기</code>로 실행한 뒤, 일정을 수정하면 상단의 <b>[HTML 저장]</b>을 눌러 <code>나의 iPad</code>에 덮어쓰기(또는 새 버전 저장)하세요. 저장된 HTML 파일을 열면 입력했던 모든 일정이 즉시 복원됩니다.
+              <strong>3. TMO(후급증) 자동 판정 규정:</strong>
+              <ul style="margin:4px 0 0; padding-left:18px;">
+                <li><b>왕복 후급증 발행:</b> 포상, 위로, 청원휴가(단독 또는 모든 조합) 및 성과제 외박 + 포상/위로/포상+위로휴가</li>
+                <li><b>후급증 미발행:</b> 위 형태에 <b>연가가 1일이라도 포함되는 경우</b>, 연가 단독, 성과제 외박 단독</li>
+              </ul>
             </div>
           </div>
         </div>
@@ -1437,7 +1497,7 @@
   </div>
 </div>
 
-<!-- Bottom Navigation (iPhone 15 < 768px) -->
+<!-- Bottom Navigation (iPhone < 768px) -->
 <nav class="bottom-nav">
   <button class="tab-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
@@ -1461,7 +1521,7 @@
   </button>
 </nav>
 
-<!-- Fallback Export Modal (for restricted viewers) -->
+<!-- Fallback Export Modal -->
 <div id="fallback-modal" class="modal-backdrop" onclick="if(event.target===this) closeFallbackModal()">
   <div class="modal-card">
     <div class="card-header">
@@ -1489,45 +1549,7 @@
 (function() {
   'use strict';
 
-  const STORAGE_KEY = 'af_leave_workspace_v4';
-
-  const DEFAULT_STATE = {
-    version: 4,
-    updatedAt: 0,
-    lastExportAt: null,
-    enlistDate: '2026-08-31',
-    dischargeDate: '2028-05-30',
-    refDate: '2026-10-05',
-    annualTotal: 28,
-    perfPreset: '8w4d',
-    perfStartDate: '2026-10-05',
-    perfWeeks: 8,
-    perfDays: 4,
-    tmoPolicyMode: 'standard', // 'standard' | 'strict'
-    tmoMaxQuota: 4,
-    tmoRemoteSpecial: 'no',
-    consolLeaves: [], // { id, date, days, note }
-    rewardLeaves: [], // { id, date, days, note, expiresAt }
-    trips: [] // { id, title, startDate, endDate, totalDays, perfCount, perfDays, rewardDays, consolDays, annualDays, specialDays, distance }
-  };
-
-  let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-  let hasUnsavedFileChanges = false;
-  let storageAvailable = false;
-
-  // Planner transient allocation state
-  let alloc = {
-    perfCount: 0,
-    rewardDays: 0,
-    consolDays: 0,
-    annualDays: 0,
-    specialDays: 0
-  };
-
-  // Calendar transient state
-  let calYear = 2026;
-  let calMonth = 9; // 0-indexed (9 = October)
-  let calSelectedDate = '2026-10-05';
+  const STORAGE_KEY = 'af_leave_workspace_v5';
 
   // ==================== DATE HELPERS ====================
   function parseYMD(str) {
@@ -1541,6 +1563,10 @@
     const m = String(date.getMonth() + 1).padStart(2, '0');
     const d = String(date.getDate()).padStart(2, '0');
     return `${y}-${m}-${d}`;
+  }
+
+  function getTodayYMD() {
+    return formatYMD(new Date());
   }
 
   function addDays(ymd, days) {
@@ -1559,6 +1585,11 @@
     return formatYMD(d);
   }
 
+  function calcRokafDischargeDate(enlistYmd) {
+    // 공군 병 21개월 복무 기준: 입대일 + 21개월 - 1일
+    return addDays(addMonths(enlistYmd, 21), -1);
+  }
+
   function diffDays(startYmd, endYmd) {
     const a = parseYMD(startYmd);
     const b = parseYMD(endYmd);
@@ -1568,6 +1599,45 @@
   function uid() {
     return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   }
+
+  const TODAY_YMD = getTodayYMD();
+
+  const DEFAULT_STATE = {
+    version: 5,
+    updatedAt: 0,
+    lastExportAt: null,
+    enlistDate: '2026-08-31',
+    dischargeDate: '2028-05-30',
+    refDate: TODAY_YMD,
+    annualTotal: 28,
+    perfPreset: '8w4d',
+    perfStartDate: '2026-10-05',
+    perfStartManual: false,
+    perfWeeks: 8,
+    perfDays: 4,
+    manualPerfUsed: 0,
+    consolLeaves: [],
+    rewardLeaves: [],
+    trips: []
+  };
+
+  let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+  let hasUnsavedFileChanges = false;
+  let storageAvailable = false;
+
+  // Planner transient allocation state
+  let alloc = {
+    perfCount: 0,
+    rewardDays: 0,
+    consolDays: 0,
+    annualDays: 0,
+    specialDays: 0
+  };
+
+  // Calendar transient state
+  let calYear = new Date().getFullYear();
+  let calMonth = new Date().getMonth();
+  let calSelectedDate = TODAY_YMD;
 
   // ==================== STORAGE & SNAPSHOT BOOTSTRAP ====================
   function checkStorageAvailable() {
@@ -1608,7 +1678,6 @@
       }
     }
 
-    // Choose whichever state has the newer updatedAt timestamp
     let chosen = null;
     if (embedded && local) {
       chosen = (embedded.updatedAt || 0) >= (local.updatedAt || 0) ? embedded : local;
@@ -1618,14 +1687,18 @@
 
     if (chosen) {
       state = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), chosen);
-      if (storageAvailable) {
-        try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-      }
+    }
+
+    // 앱 실행 시 항상 오늘 날짜가 즉시 반영되도록 설정
+    state.refDate = getTodayYMD();
+
+    if (storageAvailable) {
+      try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     }
 
     const envTag = document.getElementById('sidebar-env-tag');
     if (envTag) {
-      envTag.textContent = storageAvailable ? '오프라인·자동저장' : '뷰어 모드(HTML저장 권장)';
+      envTag.textContent = storageAvailable ? '자동저장 활성' : '뷰어 모드';
       envTag.className = storageAvailable ? 'badge b-emerald' : 'badge b-amber';
     }
   }
@@ -1649,10 +1722,10 @@
     if (pill) {
       if (hasUnsavedFileChanges) {
         pill.className = 'status-pill unsaved';
-        pill.textContent = '● 변경됨 (HTML 저장 권장)';
+        pill.textContent = storageAvailable ? '● 브라우저 저장됨' : '● 변경됨 (HTML 저장 권장)';
       } else {
         pill.className = 'status-pill saved';
-        pill.textContent = storageAvailable ? '● 저장 완료' : '● 파일 동기화됨';
+        pill.textContent = '● 저장 완료';
       }
     }
     if (info && state.lastExportAt) {
@@ -1663,10 +1736,7 @@
 
   // ==================== ONE-CLICK HTML / JSON EXPORT & IMPORT ====================
   function buildSelfContainedHtml() {
-    // Clone current document cleanly without transient UI states
     const docClone = document.documentElement.cloneNode(true);
-
-    // Reset transient UI classes on clone
     const toastEl = docClone.querySelector('#toast');
     if (toastEl) {
       toastEl.className = 'toast';
@@ -1675,13 +1745,11 @@
     const modalEl = docClone.querySelector('#fallback-modal');
     if (modalEl) modalEl.className = 'modal-backdrop';
 
-    // Embed current state JSON safely using unicode escape for '<'
     const stateScript = docClone.querySelector('#embedded-app-state');
     if (stateScript) {
       const safeJson = JSON.stringify(state).replace(/</g, '\\u003c');
       stateScript.textContent = safeJson;
     }
-
     return '<!DOCTYPE html>\n' + docClone.outerHTML;
   }
 
@@ -1716,7 +1784,7 @@
 
     const ok = triggerBlobDownload(htmlStr, filename, 'text/html;charset=utf-8');
     if (ok) {
-      showToast(`"${filename}" 저장 완료! 이 파일을 열면 데이터가 유지됩니다.`);
+      showToast(`"${filename}" 저장 완료!`);
     } else {
       openFallbackModal('HTML 파일 소스 복사', '현재 뷰어에서 자동 다운로드가 제한되어 있습니다. 아래 HTML 전체를 복사해 .html 파일로 저장해 주세요.', htmlStr);
     }
@@ -1745,7 +1813,6 @@
     } catch (e) {
       if (e && e.name === 'AbortError') return;
     }
-    // Fallback to standard download
     exportHtmlSnapshot();
   };
 
@@ -1785,7 +1852,6 @@
         if (text.trim().startsWith('{')) {
           imported = JSON.parse(text);
         } else {
-          // Parse HTML snapshot
           const parser = new DOMParser();
           const doc = parser.parseFromString(text, 'text/html');
           const scriptEl = doc.getElementById('embedded-app-state');
@@ -1803,6 +1869,7 @@
       }
 
       state = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), imported);
+      state.refDate = getTodayYMD();
       hasUnsavedFileChanges = false;
       persistState(false);
       syncInputsFromState();
@@ -1847,6 +1914,7 @@
       }
       if (!parsed || !parsed.enlistDate) throw new Error('Invalid');
       state = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
+      state.refDate = getTodayYMD();
       persistState(true);
       syncInputsFromState();
       renderAll();
@@ -1877,7 +1945,7 @@
   // ==================== CORE CALCULATIONS ====================
   function getRank(refYmd, enlistYmd) {
     const e = parseYMD(enlistYmd);
-    // Air Force standard: +2 months 1st day -> 일병, +6m -> 상병, +6m -> 병장
+    // 공군 병 진급 기준: 입대 후 3개월째 1일 일병, +6개월 상병, +6개월 병장
     const pfcDate = formatYMD(new Date(e.getFullYear(), e.getMonth() + 3, 1, 12));
     const cplDate = formatYMD(new Date(e.getFullYear(), e.getMonth() + 9, 1, 12));
     const sgtDate = formatYMD(new Date(e.getFullYear(), e.getMonth() + 15, 1, 12));
@@ -1913,9 +1981,16 @@
     const cycles = getPerformanceCycles();
     const passDays = Math.max(1, Number(state.perfDays) || 4);
 
+    // 오늘 날짜(refDate)까지 누적 발생한 성과제 개수
     const perfEarnedCount = cycles.filter(c => c.earned).length;
     const perfTotalServiceCount = cycles.length;
-    const perfUsedCount = state.trips.reduce((sum, t) => sum + (Number(t.perfCount) || 0), 0);
+
+    // 사용한 성과제 개수 = 출타 일정에서 사용한 횟수 + 직접 차감 입력 횟수
+    const tripPerfUsedCount = state.trips.reduce((sum, t) => sum + (Number(t.perfCount) || 0), 0);
+    const manualPerfUsedCount = Math.max(0, Number(state.manualPerfUsed) || 0);
+    const perfUsedCount = tripPerfUsedCount + manualPerfUsedCount;
+
+    // 오늘 날짜 기준 실제 사용 가능한 성과제 개수 (사용한 개수는 포함하지 않음)
     const perfAvailCount = Math.max(0, perfEarnedCount - perfUsedCount);
     const perfFutureCount = Math.max(0, perfTotalServiceCount - perfEarnedCount);
     const perfRemainTotalCount = Math.max(0, perfTotalServiceCount - perfUsedCount);
@@ -1973,6 +2048,8 @@
       passDays,
       perfEarnedCount,
       perfTotalServiceCount,
+      tripPerfUsedCount,
+      manualPerfUsedCount,
       perfUsedCount,
       perfAvailCount,
       perfFutureCount,
@@ -1992,94 +2069,85 @@
     };
   }
 
+  // ==================== TMO EVALUATION (USER'S 3 RULES) ====================
   function evaluateTmo({ perfCount, rewardDays, consolDays, annualDays, specialDays, distance }) {
-    const totalPassOrSpecialLeave = (perfCount > 0 ? 1 : 0) + rewardDays + consolDays;
-    const hasAnnual = annualDays > 0;
-    const hasSpecial = specialDays > 0;
+    const pCount = Number(perfCount) || 0;
+    const rDays = Number(rewardDays) || 0;
+    const cDays = Number(consolDays) || 0;
+    const aDays = Number(annualDays) || 0;
+    const sDays = Number(specialDays) || 0;
+
+    const hasPerf = pCount > 0;
+    const hasReward = rDays > 0;
+    const hasConsol = cDays > 0;
+    const hasAnnual = aDays > 0;
+    const hasSpecial = sDays > 0;
     const isOutsideCity = distance === 'outside';
 
-    // Check annual TMO quota used
-    const usedAnnualTmoTrips = state.trips.filter(t => (t.annualDays || 0) > 0 && t.distance === 'outside').length;
-    const maxQuota = Number(state.tmoMaxQuota) || 4;
+    if (!hasPerf && !hasReward && !hasConsol && !hasAnnual && !hasSpecial) {
+      return {
+        eligible: false,
+        level: 'info',
+        title: '휴가 일수 배분 대기 중',
+        reason: '휴가 일수를 배분하면 왕복 후급증(TMO) 발행 여부를 자동 판정합니다.'
+      };
+    }
 
     if (!isOutsideCity) {
       return {
         eligible: false,
         level: 'danger',
-        title: 'TMO 미발급 (동일 시·군 단거리 이동)',
-        reason: '부대 소재지와 동일 시·군 내 이동은 후급증(TMO) 발급 대상에서 제외됩니다.'
+        title: '후급증(TMO) 미발행 (동일 시·군 단거리 이동)',
+        reason: '부대 소재지와 동일 시·군 내 이동은 후급증(TMO) 발행 대상에서 제외됩니다.'
       };
     }
 
-    if (hasSpecial) {
-      return {
-        eligible: true,
-        level: 'success',
-        title: 'TMO 발급 대상 (청원휴가·공가)',
-        reason: '경조사·직계가족 간호 등 청원휴가 및 공가는 후급 여비 지급 대상입니다.'
-      };
-    }
-
-    if (state.tmoRemoteSpecial === 'yes' && perfCount > 0 && !hasAnnual) {
-      return {
-        eligible: true,
-        level: 'success',
-        title: 'TMO 발급 대상 (격오지·도서 정기외박 특례)',
-        reason: '1~2급 격오지 및 도서지역 근무자의 정기 성과제 외박 특례가 적용됩니다.'
-      };
-    }
-
-    if (state.tmoPolicyMode === 'strict') {
-      if (hasAnnual && perfCount === 0 && rewardDays === 0 && consolDays === 0) {
-        if (usedAnnualTmoTrips >= maxQuota) {
-          return {
-            eligible: false,
-            level: 'warn',
-            title: `TMO 한도 초과 주의 (${usedAnnualTmoTrips}/${maxQuota}회 사용됨)`,
-            reason: '연가 단독 출타이나 복무 중 정기휴가 여비(후급) 횟수 한도를 초과했습니다.'
-          };
-        }
-        return {
-          eligible: true,
-          level: 'success',
-          title: `TMO 발급 대상 (연가 단독 출타 · ${usedAnnualTmoTrips + 1}/${maxQuota}회차)`,
-          reason: '엄격 기준 충족: 순수 정기휴가(연가) 단독 출타로 왕복 후급 신청이 가능합니다.'
-        };
-      }
+    // 규정 3: 1, 2의 어떤 형태로든 연가가 1일이라도 붙는 경우 후급증 미발행
+    if (hasAnnual) {
       return {
         eligible: false,
         level: 'danger',
-        title: 'TMO 미발급 (엄격 기준: 외박·특별휴가 포함됨)',
-        reason: '현재 [엄격 기준]이 설정되어 있습니다. 단독 성과제 또는 외박이 혼합된 일정은 TMO가 나오지 않습니다.'
+        title: '후급증(TMO) 미발행 (규정 3: 연가 포함)',
+        reason: `연가 ${aDays}일이 포함되어 있습니다. 어떤 형태로든 연가가 1일이라도 붙는 경우(및 연가 단독) 후급증이 발행되지 않습니다.`
       };
     }
 
-    // Standard policy: requires at least 1 day of 연가 (annual leave)
-    if (!hasAnnual) {
+    // 규정 1: 포상, 위로, 청원, 포상+위로, 포상+청원, 위로+청원, 포상+위로+청원휴가 -> 왕복 후급증 발행
+    if (!hasPerf && (hasReward || hasConsol || hasSpecial)) {
+      const labels = [];
+      if (hasReward) labels.push('포상');
+      if (hasConsol) labels.push('위로');
+      if (hasSpecial) labels.push('청원');
       return {
-        eligible: false,
-        level: 'danger',
-        title: 'TMO 미발급 (단독 성과제·위로·포상 외박)',
-        reason: totalPassOrSpecialLeave > 0
-          ? '단독 성과제 외박·위로·포상휴가만으로는 TMO가 발급되지 않습니다. 연가 1일 이상을 결합하면 신청 대상이 됩니다.'
-          : '휴가 일수를 배분하면 TMO 지급 여부를 판정합니다.'
+        eligible: true,
+        level: 'success',
+        title: `왕복 후급증(TMO) 발행 대상 (규정 1: ${labels.join('+')}휴가)`,
+        reason: '연가 없이 포상·위로·청원휴가(단독 또는 복합)로 구성된 출타로 왕복 후급증이 발행됩니다.'
       };
     }
 
-    if (usedAnnualTmoTrips >= maxQuota) {
+    // 규정 2: 성과제 외박+포상, 성과제 외박+위로, 성과제 외박+포상+위로휴가 -> 왕복 후급증 발행
+    if (hasPerf && (hasReward || hasConsol)) {
+      const labels = ['성과제 외박'];
+      if (hasReward) labels.push('포상');
+      if (hasConsol) labels.push('위로');
+      if (hasSpecial) labels.push('청원');
       return {
-        eligible: false,
-        level: 'warn',
-        title: `TMO 여비 한도 초과 (${usedAnnualTmoTrips}/${maxQuota}회 사용 완료)`,
-        reason: '연가가 포함되어 있으나 설정된 복무 중 정기휴가 후급 횟수 한도를 모두 사용했습니다.'
+        eligible: true,
+        level: 'success',
+        title: `왕복 후급증(TMO) 발행 대상 (규정 2: ${labels.join('+')}휴가)`,
+        reason: '성과제 외박에 포상 또는 위로휴가가 결합(연가 0일)되어 왕복 후급증이 발행됩니다.'
       };
     }
 
+    // 성과제 외박 단독 (또는 성과제 + 청원만 있는 경우)
     return {
-      eligible: true,
-      level: 'success',
-      title: `TMO 발급 대상 (연가 ${annualDays}일 포함 · ${usedAnnualTmoTrips + 1}/${maxQuota}회차)`,
-      reason: '정기휴가(연가)가 결합된 출타로 왕복 후급 신청이 가능합니다. 출발 전 나라사랑포털에서 신청하세요.'
+      eligible: false,
+      level: 'danger',
+      title: '후급증(TMO) 미발행 (성과제 외박 단독)',
+      reason: hasSpecial
+        ? '규정 2에 따라 성과제 외박은 포상 또는 위로휴가와 결합할 때 왕복 후급증이 발행됩니다.'
+        : '성과제 외박 단독 출타는 후급증이 발행되지 않습니다. 포상 또는 위로휴가를 결합하면 왕복 후급증이 발행됩니다.'
     };
   }
 
@@ -2095,19 +2163,32 @@
 
   function renderDashboard(bal) {
     const totalServiceDays = Math.max(1, diffDays(state.enlistDate, state.dischargeDate) + 1);
-    const servedDays = Math.max(0, Math.min(totalServiceDays, diffDays(state.enlistDate, state.refDate) + 1));
+    const rawDiffFromEnlist = diffDays(state.enlistDate, state.refDate);
+    const servedDays = rawDiffFromEnlist < 0
+      ? 0
+      : Math.min(totalServiceDays, rawDiffFromEnlist + 1);
     const remainDays = Math.max(0, diffDays(state.refDate, state.dischargeDate));
-    const pct = ((servedDays / totalServiceDays) * 100).toFixed(1);
+    const pctNum = Math.max(0, Math.min(100, (servedDays / totalServiceDays) * 100));
+    const pctStr = pctNum.toFixed(1);
 
     const rankInfo = getRank(state.refDate, state.enlistDate);
     document.getElementById('hero-rank').textContent = rankInfo.rank;
     document.getElementById('hero-period').textContent = `${state.enlistDate.replace(/-/g, '.')} ~ ${state.dischargeDate.replace(/-/g, '.')}`;
-    document.getElementById('hero-dday').textContent = remainDays === 0 ? '전역을 축하합니다!' : `전역까지 D-${remainDays}`;
-    document.getElementById('hero-progress-bar').style.width = `${pct}%`;
-    document.getElementById('hero-served-text').textContent = `복무 ${servedDays}일 / 총 ${totalServiceDays}일`;
-    document.getElementById('hero-pct-text').textContent = `${pct}%`;
 
-    // Performance 4 metrics
+    if (rawDiffFromEnlist < 0) {
+      document.getElementById('hero-dday').textContent = `입대까지 D-${Math.abs(rawDiffFromEnlist)}`;
+    } else if (remainDays === 0) {
+      document.getElementById('hero-dday').textContent = '전역을 축하합니다!';
+    } else {
+      document.getElementById('hero-dday').textContent = `전역까지 D-${remainDays}`;
+    }
+
+    document.getElementById('hero-pct-badge').textContent = `(${pctStr}%)`;
+    document.getElementById('hero-progress-bar').style.width = `${pctStr}%`;
+    document.getElementById('hero-served-text').textContent = `입대일(${state.enlistDate}) 기준 복무 ${servedDays}일 / 총 ${totalServiceDays}일`;
+    document.getElementById('hero-pct-text').textContent = `복무율 ${pctStr}%`;
+
+    // Performance 4 metrics (오늘 날짜 기준 사용 가능 개수 강조, 사용분 제외)
     const passNights = Math.max(0, bal.passDays - 1);
     document.getElementById('dash-perf-type-label').textContent = `${state.perfWeeks}주 ${passNights}박 ${bal.passDays}일`;
     const nextCycle = bal.cycles.find(c => c.date > state.refDate);
@@ -2115,17 +2196,17 @@
       ? `다음 ${nextCycle.index}회차 D-${diffDays(state.refDate, nextCycle.date)} (${nextCycle.date.slice(5)})`
       : '모든 주기 발생 완료';
 
+    document.getElementById('stat-perf-avail').textContent = `${bal.perfAvailCount}회`;
+    document.getElementById('stat-perf-avail-days').textContent = `사용 완료 ${bal.perfUsedCount}회 제외 · ${bal.perfAvailCount * bal.passDays}일 가능`;
+
     document.getElementById('stat-perf-earned').textContent = `${bal.perfEarnedCount}회`;
-    document.getElementById('stat-perf-earned-days').textContent = `총 ${bal.perfEarnedCount * bal.passDays}일 누적 발생`;
+    document.getElementById('stat-perf-earned-days').textContent = `총 ${bal.perfEarnedCount * bal.passDays}일 발생 (사용분 포함)`;
 
     document.getElementById('stat-perf-used').textContent = `${bal.perfUsedCount}회`;
-    document.getElementById('stat-perf-used-days').textContent = `총 ${bal.perfUsedCount * bal.passDays}일 사용 완료`;
-
-    document.getElementById('stat-perf-avail').textContent = `${bal.perfAvailCount}회`;
-    document.getElementById('stat-perf-avail-days').textContent = `즉시 사용 가능 ${bal.perfAvailCount * bal.passDays}일`;
+    document.getElementById('stat-perf-used-days').textContent = `총 ${bal.perfUsedCount * bal.passDays}일 사용 (잔여에서 제외됨)`;
 
     document.getElementById('stat-perf-remain-total').textContent = `${bal.perfRemainTotalCount}회`;
-    document.getElementById('stat-perf-future-desc').textContent = `추가 예정 ${bal.perfFutureCount}회 (총 ${bal.perfRemainTotalCount * bal.passDays}일)`;
+    document.getElementById('stat-perf-future-desc').textContent = `향후 발생 예정 ${bal.perfFutureCount}회 포함`;
 
     // Leave balances
     document.getElementById('stat-annual-avail').textContent = `${bal.annualAvail}일`;
@@ -2185,7 +2266,7 @@
               <div class="list-item-title">
                 <span>${escapeHtml(t.title || '출타 일정')}</span>
                 <span class="badge b-blue">${dDay <= 0 ? '출타 중' : `D-${dDay}`}</span>
-                <span class="badge ${tmo.eligible ? 'b-emerald' : 'b-rose'}">${tmo.eligible ? 'TMO 가능' : 'TMO 불가'}</span>
+                <span class="badge ${tmo.eligible ? 'b-emerald' : 'b-rose'}">${tmo.eligible ? '후급증 발행' : '후급증 미발행'}</span>
               </div>
               <div class="list-item-meta">${t.startDate} ~ ${t.endDate} (${t.totalDays - 1}박 ${t.totalDays}일) · ${formatBreakdownText(t)}</div>
             </div>
@@ -2206,13 +2287,10 @@
     const totalDays = Math.max(1, diffDays(startEl.value, endEl.value) + 1);
     document.getElementById('trip-total-label').textContent = `${totalDays - 1}박 ${totalDays}일 (총 ${totalDays}일)`;
 
-    document.getElementById('alloc-perf-hint').textContent = `1회 = ${bal.passDays}일 · 분할 불가 (가용 ${bal.perfRemainTotalCount}회)`;
+    document.getElementById('alloc-perf-hint').textContent = `1회 = ${bal.passDays}일 · 오늘 기준 사용 가능 ${bal.perfAvailCount}회 (사용 ${bal.perfUsedCount}회 제외)`;
     document.getElementById('alloc-reward-hint').textContent = `유효 잔여 ${bal.rewardAvailValid}일`;
     document.getElementById('alloc-consol-hint').textContent = `잔여 ${bal.consolAvail}일`;
     document.getElementById('alloc-annual-hint').textContent = `잔여 ${bal.annualAvail}일`;
-
-    const usedAnnualTmoTrips = state.trips.filter(t => (t.annualDays || 0) > 0 && t.distance === 'outside').length;
-    document.getElementById('tmo-used-count-label').textContent = `${usedAnnualTmoTrips}/${state.tmoMaxQuota}회`;
 
     updateTripPreview();
 
@@ -2230,7 +2308,7 @@
             <div class="list-item-main">
               <div class="list-item-title">
                 <span>${escapeHtml(t.title || '출타 일정')}</span>
-                <span class="badge ${tmo.eligible ? 'b-emerald' : 'b-rose'}">${tmo.eligible ? 'TMO 발급' : 'TMO 미발급'}</span>
+                <span class="badge ${tmo.eligible ? 'b-emerald' : 'b-rose'}">${tmo.eligible ? '왕복 후급증 발행' : '후급증 미발행'}</span>
               </div>
               <div class="list-item-meta">
                 ${t.startDate} ~ ${t.endDate} (${t.totalDays - 1}박 ${t.totalDays}일)<br>
@@ -2258,8 +2336,8 @@
   window.adjustAlloc = function(key, delta) {
     const bal = computeBalances();
     const next = Math.max(0, (alloc[key] || 0) + delta);
-    if (key === 'perfCount' && next > bal.perfRemainTotalCount) {
-      showToast(`전역까지 사용 가능한 성과제는 최대 ${bal.perfRemainTotalCount}회입니다.`);
+    if (key === 'perfCount' && next > bal.perfAvailCount) {
+      showToast(`오늘 기준 사용 가능한 성과제는 최대 ${bal.perfAvailCount}회입니다 (사용 완료 ${bal.perfUsedCount}회 제외).`);
       return;
     }
     if (key === 'rewardDays' && next > bal.rewardAvailValid) {
@@ -2287,9 +2365,9 @@
     const bal = computeBalances();
     let rem = totalDays;
 
-    // 1. Whole performance passes (no splitting allowed)
+    // 1. Today's available whole performance passes
     const maxPerfByDays = Math.floor(rem / bal.passDays);
-    const takePerf = Math.min(maxPerfByDays, bal.perfRemainTotalCount);
+    const takePerf = Math.min(maxPerfByDays, bal.perfAvailCount);
     alloc.perfCount = takePerf;
     rem -= takePerf * bal.passDays;
 
@@ -2303,7 +2381,7 @@
     alloc.consolDays = takeConsol;
     rem -= takeConsol;
 
-    // 4. Annual leaves
+    // 4. Annual leaves (last so TMO eligibility is preserved when possible)
     const takeAnnual = Math.min(rem, bal.annualAvail);
     alloc.annualDays = takeAnnual;
     rem -= takeAnnual;
@@ -2311,9 +2389,9 @@
     alloc.specialDays = 0;
     updateTripPreview();
     if (rem > 0) {
-      showToast(`잔여 휴가 부족으로 ${rem}일이 미배정되었습니다.`);
+      showToast(`오늘 기준 잔여 휴가 부족으로 ${rem}일이 미배정되었습니다.`);
     } else {
-      showToast('성과제 단위 규칙에 맞춰 자동 배분되었습니다.');
+      showToast('오늘 기준 가용 휴가와 후급증 규정에 맞춰 자동 배분되었습니다.');
     }
   };
 
@@ -2336,7 +2414,14 @@
     const balBox = document.getElementById('alloc-balance-box');
     if (diff === 0) {
       balBox.className = 'alert alert-success';
-      balBox.innerHTML = `<strong>배분 일치:</strong> 총 ${totalDays}일 출타에 맞춰 정확히 배분되었습니다. (성과제 ${alloc.perfCount}회=${perfDays}일, 포상 ${alloc.rewardDays}일, 위로 ${alloc.consolDays}일, 연가 ${alloc.annualDays}일${alloc.specialDays ? `, 청원/공가 ${alloc.specialDays}일` : ''})`;
+      balBox.innerHTML = `<strong>배분 일치:</strong> 총 ${totalDays}일 출타에 맞춰 정확히 배분되었습니다. (${formatBreakdownText({
+        perfCount: alloc.perfCount,
+        perfDays,
+        rewardDays: alloc.rewardDays,
+        consolDays: alloc.consolDays,
+        annualDays: alloc.annualDays,
+        specialDays: alloc.specialDays
+      })})`;
     } else if (diff > 0) {
       balBox.className = 'alert alert-warn';
       balBox.innerHTML = `<strong>배분 부족 (${diff}일 남음):</strong> 총 ${totalDays}일 중 ${assigned}일만 배정되었습니다. ${diff}일을 추가로 배정해 주세요.`;
@@ -2406,7 +2491,7 @@
     document.getElementById('trip-title').value = '';
     persistState(true);
     renderAll();
-    showToast('출타 일정이 등록되었습니다!');
+    showToast('출타 일정이 등록되었습니다! (사용된 성과제는 잔여 개수에서 제외됨)');
   };
 
   window.deleteTrip = function(id) {
@@ -2416,16 +2501,12 @@
     showToast('출타 일정이 삭제되었습니다.');
   };
 
-  window.updateTmoSettings = function() {
-    state.tmoPolicyMode = document.getElementById('tmo-policy-mode').value;
-    state.tmoMaxQuota = Number(document.getElementById('tmo-max-quota').value) || 4;
-    state.tmoRemoteSpecial = document.getElementById('tmo-remote-special').value;
-    persistState(true);
-    renderAll();
-  };
-
   // ==================== LEAVES TAB RENDERING ====================
   function renderLeaves(bal) {
+    document.getElementById('manual-perf-used-val').textContent = `${bal.manualPerfUsedCount}회`;
+    document.getElementById('perf-used-breakdown-hint').textContent =
+      `출타 일정 사용 ${bal.tripPerfUsedCount}회 + 직접 차감 ${bal.manualPerfUsedCount}회 = 총 ${bal.perfUsedCount}회 제외됨 (오늘 기준 ${bal.perfAvailCount}회 사용 가능)`;
+
     // Performance cycle table
     document.getElementById('perf-cycle-total-count').textContent = bal.cycles.length;
     const tbody = document.getElementById('perf-cycle-tbody');
@@ -2435,7 +2516,7 @@
         <td>${c.date}</td>
         <td>${c.days - 1}박 ${c.days}일 (${c.days}일)</td>
         <td>${c.earned
-          ? '<span class="badge b-emerald">발생 완료</span>'
+          ? '<span class="badge b-emerald">발생 완료 (오늘 기준)</span>'
           : `<span class="badge b-slate">예정 (D-${diffDays(state.refDate, c.date)})</span>`
         }</td>
       </tr>
@@ -2444,7 +2525,7 @@
     // Consolation list
     const consolList = document.getElementById('consol-list');
     if (state.consolLeaves.length === 0) {
-      consolList.innerHTML = `<div style="font-size:13px; color:var(--text-muted);">기입된 위로휴가가 없습니다. 위 입력창에서 직접 추가하거나 [11월~매월 2일 일괄] 버튼을 누르세요.</div>`;
+      consolList.innerHTML = `<div style="font-size:13px; color:var(--text-muted);">기입된 위로휴가가 없습니다. 위 입력창에서 직접 추가하세요.</div>`;
     } else {
       const sorted = [...state.consolLeaves].sort((a, b) => a.date.localeCompare(b.date));
       consolList.innerHTML = sorted.map(c => `
@@ -2492,6 +2573,13 @@
     }
   }
 
+  window.adjustManualPerfUsed = function(delta) {
+    const next = Math.max(0, (Number(state.manualPerfUsed) || 0) + delta);
+    state.manualPerfUsed = next;
+    persistState(true);
+    renderAll();
+  };
+
   window.addConsolation = function() {
     const date = document.getElementById('consol-date').value || state.refDate;
     const days = Math.max(1, Number(document.getElementById('consol-days').value) || 1);
@@ -2511,15 +2599,17 @@
   };
 
   window.presetMonthlyConsolation = function() {
-    if (!confirm('2026년 11월부터 전역 전월(2028년 4월)까지 매월 1일 기준 2일씩 총 18회(36일) 위로휴가를 일괄 추가할까요? (추가 후 개별 수정/삭제 가능)')) {
+    const startD = parseYMD(state.enlistDate);
+    const startNextMonth = new Date(startD.getFullYear(), startD.getMonth() + 3, 1, 12);
+    if (!confirm(`${formatYMD(startNextMonth)}부터 전역 전월까지 매월 1일 기준 2일씩 위로휴가를 일괄 추가할까요?`)) {
       return;
     }
     const existingDates = new Set(state.consolLeaves.map(c => c.date));
     let added = 0;
-    for (let i = 0; i < 18; i++) {
-      const d = new Date(2026, 10 + i, 1, 12); // 2026-11-01 ~ 2028-04-01
+    for (let i = 0; i < 20; i++) {
+      const d = new Date(startNextMonth.getFullYear(), startNextMonth.getMonth() + i, 1, 12);
       const ymd = formatYMD(d);
-      if (ymd <= state.dischargeDate && !existingDates.has(ymd)) {
+      if (ymd < state.dischargeDate && !existingDates.has(ymd)) {
         state.consolLeaves.push({
           id: uid(),
           date: ymd,
@@ -2580,6 +2670,36 @@
     renderAll();
   };
 
+  window.onEnlistDateChange = function(newEnlist) {
+    if (!newEnlist) return;
+    state.enlistDate = newEnlist;
+    state.dischargeDate = calcRokafDischargeDate(newEnlist);
+    if (!state.perfStartManual) {
+      state.perfStartDate = addDays(newEnlist, 35);
+    }
+    syncInputsFromState();
+    persistState(true);
+    renderAll();
+    showToast(`입대일(${newEnlist}) 기준 전역일(${state.dischargeDate}) 및 복무율이 반영되었습니다.`);
+  };
+
+  window.onManualPerfStartChange = function(val) {
+    if (!val) return;
+    state.perfStartDate = val;
+    state.perfStartManual = true;
+    persistState(true);
+    renderAll();
+  };
+
+  window.syncPerfStartToEnlist = function() {
+    state.perfStartManual = false;
+    state.perfStartDate = addDays(state.enlistDate, 35);
+    document.getElementById('perf-start-date').value = state.perfStartDate;
+    persistState(true);
+    renderAll();
+    showToast(`성과제 기산일이 입대일+35일(${state.perfStartDate})로 맞춰졌습니다.`);
+  };
+
   window.saveBaseSettings = function() {
     state.enlistDate = document.getElementById('set-enlist').value || state.enlistDate;
     state.dischargeDate = document.getElementById('set-discharge').value || state.dischargeDate;
@@ -2587,6 +2707,7 @@
     state.perfStartDate = document.getElementById('perf-start-date').value || state.perfStartDate;
     state.perfWeeks = Math.max(1, Number(document.getElementById('perf-weeks').value) || 8);
     state.perfDays = Math.max(1, Number(document.getElementById('perf-days').value) || 4);
+    syncInputsFromState();
     persistState(true);
     renderAll();
   };
@@ -2599,28 +2720,23 @@
       map[ymd].push(ev);
     };
 
-    // Enlist & Discharge
     pushEv(state.enlistDate, { type: 'milestone', color: 'b-emerald', label: '입대일' });
     pushEv(state.dischargeDate, { type: 'milestone', color: 'b-emerald', label: '전역일' });
 
-    // Promotions
     const { milestones } = getRank(state.refDate, state.enlistDate);
     pushEv(milestones.pfcDate, { type: 'milestone', color: 'b-emerald', label: '일병 진급' });
     pushEv(milestones.cplDate, { type: 'milestone', color: 'b-emerald', label: '상병 진급' });
     pushEv(milestones.sgtDate, { type: 'milestone', color: 'b-emerald', label: '병장 진급' });
 
-    // Performance pass cycles
     for (const c of getPerformanceCycles()) {
       pushEv(c.date, { type: 'perf', color: 'b-indigo', label: `성과제 ${c.index}회 발생` });
     }
 
-    // Reward expirations
     for (const r of state.rewardLeaves) {
       const exp = r.expiresAt || addMonths(r.date, 6);
       pushEv(exp, { type: 'reward-exp', color: 'b-rose', label: `포상만료(${r.note || '포상'})` });
     }
 
-    // Trips (every day from startDate to endDate)
     for (const t of state.trips) {
       let cur = t.startDate;
       let idx = 0;
@@ -2666,7 +2782,7 @@
         <div class="cal-cell ${isOther ? 'other-month' : ''} ${isToday ? 'is-today' : ''} ${isSelected ? 'is-selected' : ''}" onclick="selectCalDate('${ymd}')">
           <div class="cal-day-num">
             <span>${d.getDate()}</span>
-            ${isToday ? '<span style="font-size:9px; color:var(--primary);">기준</span>' : ''}
+            ${isToday ? '<span style="font-size:9px; color:var(--primary);">오늘</span>' : ''}
           </div>
           ${pillsHtml}
         </div>
@@ -2674,7 +2790,6 @@
     }
     grid.innerHTML = html;
 
-    // Render selected date details
     document.getElementById('cal-selected-title').textContent = `${calSelectedDate} 일정 상세`;
     const selEvs = eventsMap[calSelectedDate] || [];
     const selBox = document.getElementById('cal-selected-events');
@@ -2751,13 +2866,20 @@
   window.updateRefDate = function(val) {
     if (!val) return;
     state.refDate = val;
-    persistState(true);
     renderAll();
+  };
+
+  window.resetRefDateToToday = function() {
+    state.refDate = getTodayYMD();
+    document.getElementById('ref-date-input').value = state.refDate;
+    renderAll();
+    showToast(`오늘 날짜(${state.refDate})로 복귀했습니다.`);
   };
 
   window.resetAllData = function() {
     if (!confirm('모든 입력 데이터를 초기 기본값으로 되돌릴까요?')) return;
     state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    state.refDate = getTodayYMD();
     persistState(true);
     syncInputsFromState();
     renderAll();
@@ -2765,6 +2887,7 @@
   };
 
   function syncInputsFromState() {
+    document.getElementById('hero-enlist-input').value = state.enlistDate;
     document.getElementById('ref-date-input').value = state.refDate;
     document.getElementById('set-enlist').value = state.enlistDate;
     document.getElementById('set-discharge').value = state.dischargeDate;
@@ -2773,9 +2896,6 @@
     document.getElementById('perf-start-date').value = state.perfStartDate;
     document.getElementById('perf-weeks').value = state.perfWeeks;
     document.getElementById('perf-days').value = state.perfDays;
-    document.getElementById('tmo-policy-mode').value = state.tmoPolicyMode;
-    document.getElementById('tmo-max-quota').value = String(state.tmoMaxQuota);
-    document.getElementById('tmo-remote-special').value = state.tmoRemoteSpecial;
 
     document.getElementById('consol-date').value = state.refDate;
     document.getElementById('reward-date').value = state.refDate;
@@ -2792,8 +2912,8 @@
     if (t.perfCount > 0) parts.push(`성과제 ${t.perfCount}회(${t.perfDays}일)`);
     if (t.rewardDays > 0) parts.push(`포상 ${t.rewardDays}일`);
     if (t.consolDays > 0) parts.push(`위로 ${t.consolDays}일`);
+    if (t.specialDays > 0) parts.push(`청원 ${t.specialDays}일`);
     if (t.annualDays > 0) parts.push(`연가 ${t.annualDays}일`);
-    if (t.specialDays > 0) parts.push(`청원/공가 ${t.specialDays}일`);
     return parts.join(' + ') || '미배정';
   }
 
@@ -2814,7 +2934,6 @@
     toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
   }
 
-  // Warn before closing if unsaved file changes exist in ephemeral mode
   window.addEventListener('beforeunload', function(e) {
     if (hasUnsavedFileChanges && !storageAvailable) {
       e.preventDefault();
