@@ -1,0 +1,8 @@
+# macOS / iPadOS / Windows 시스템 파일
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# 개인 휴가 백업 파일 업로드 방지
+공군휴가워크스페이스_*.html
+공군휴가백업_*.json
