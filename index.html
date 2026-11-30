@@ -678,7 +678,7 @@
   .cal-dow:last-child { color: var(--primary); }
 
   .cal-cell {
-    min-height: 76px;
+    min-height: 78px;
     border: 1px solid var(--border);
     border-radius: 9px;
     padding: 5px;
@@ -693,13 +693,14 @@
 
   @media (min-width: 768px) {
     .cal-cell {
-      min-height: 94px;
+      min-height: 98px;
       padding: 6px;
     }
   }
 
   .cal-cell:hover { border-color: var(--primary); }
   .cal-cell.other-month { background: var(--surface-2); opacity: 0.45; }
+  .cal-cell.is-holiday { background: #fff8f9; }
   .cal-cell.is-today { border: 2px solid var(--primary); background: var(--primary-light); }
   .cal-cell.is-selected { box-shadow: inset 0 0 0 2px var(--indigo); }
 
@@ -710,6 +711,9 @@
     justify-content: space-between;
     align-items: center;
   }
+
+  .cal-day-num.red-day { color: var(--rose); }
+  .cal-day-num.blue-day { color: var(--primary); }
 
   .cal-pill {
     font-size: 10px;
@@ -1002,7 +1006,7 @@
         <!-- Performance Pass 4-Metric Cards -->
         <div>
           <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
-            <span style="font-size:14px; font-weight:800; color:var(--text);">성과제 외박 현황 (<span id="dash-perf-type-label">8주 3박 4일</span>)</span>
+            <span style="font-size:14px; font-weight:800; color:var(--text);">성과제 외박 현황 (<span id="dash-perf-type-label">8주 3박 4일</span> · 기산일 <span id="dash-perf-start-label">2026-10-05</span>)</span>
             <span class="badge b-indigo" id="dash-next-perf-dday">다음 주기 D-0</span>
           </div>
           <div class="grid-4">
@@ -1014,7 +1018,7 @@
             <div class="stat-card">
               <span class="stat-label">오늘까지 누적 발생</span>
               <span class="stat-val" style="color:var(--text);" id="stat-perf-earned">0회</span>
-              <span class="stat-desc" id="stat-perf-earned-days">총 0일 발생 (사용분 포함)</span>
+              <span class="stat-desc" id="stat-perf-earned-days">기산일 이후 주기 경과분</span>
             </div>
             <div class="stat-card">
               <span class="stat-label">사용 완료 성과제</span>
@@ -1023,8 +1027,8 @@
             </div>
             <div class="stat-card">
               <span class="stat-label">전역까지 남은 전체 수</span>
-              <span class="stat-val" style="color:var(--emerald);" id="stat-perf-remain-total">11회</span>
-              <span class="stat-desc" id="stat-perf-future-desc">향후 발생 예정 11회 포함</span>
+              <span class="stat-val" style="color:var(--emerald);" id="stat-perf-remain-total">10회</span>
+              <span class="stat-desc" id="stat-perf-future-desc">향후 발생 예정 10회 포함</span>
             </div>
           </div>
         </div>
@@ -1051,7 +1055,7 @@
             <div class="stat-card">
               <span class="stat-label">오늘 기준 총 가용 일수</span>
               <span class="stat-val" style="color:var(--text);" id="stat-total-avail">28일</span>
-              <span class="stat-desc" id="stat-total-future">미래 성과제 포함 총 72일</span>
+              <span class="stat-desc" id="stat-total-future">미래 성과제 포함 총 68일</span>
             </div>
           </div>
         </div>
@@ -1228,8 +1232,8 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">성과제 외박 주기 및 사용 내역 관리</div>
-              <div class="card-sub">오늘 날짜까지 발생한 횟수에서 사용한 횟수(출타 등록분 + 직접 차감분)를 제외한 개수만 사용 가능합니다.</div>
+              <div class="card-title">성과제 외박 주기 및 기산일 설정</div>
+              <div class="card-sub">기산일 당일에는 성과제가 없으며, 기산일로부터 설정한 주기(예: 8주)가 지난 날 첫 번째 성과제가 발생합니다.</div>
             </div>
           </div>
           <div class="form-grid form-grid-3" style="margin-bottom:12px;">
@@ -1243,11 +1247,8 @@
               </select>
             </div>
             <div class="field">
-              <label>성과제 기산일 (1회차 발생일)</label>
-              <div style="display:flex; gap:6px;">
-                <input type="date" id="perf-start-date" class="input" onchange="onManualPerfStartChange(this.value)">
-                <button type="button" class="btn btn-outline btn-sm" onclick="syncPerfStartToEnlist()" title="입대일 + 35일(수료·자대배치일)로 자동 맞춤">입대+35일</button>
-              </div>
+              <label>성과제 기산일 (직접 입력 · 주기 카운트 시작일)</label>
+              <input type="date" id="perf-start-date" class="input" onchange="saveBaseSettings()">
             </div>
             <div class="field">
               <label>주기(주) / 1회 일수(일)</label>
@@ -1273,14 +1274,14 @@
 
           <details style="margin-top:8px;">
             <summary style="cursor:pointer; font-size:13px; font-weight:700; color:var(--indigo); padding:6px 0;">
-              복무 중 성과제 전체 발생 예정일표 보기 (총 <span id="perf-cycle-total-count">11</span>회)
+              기산일(<span id="perf-summary-start">2026-10-05</span>) 이후 성과제 발생 예정일표 보기 (총 <span id="perf-cycle-total-count">10</span>회)
             </summary>
             <div class="table-wrap" style="margin-top:8px;">
               <table>
                 <thead>
                   <tr>
                     <th>회차</th>
-                    <th>발생 기준일</th>
+                    <th>발생 기준일 (기산일+주기)</th>
                     <th>부여 일수</th>
                     <th>상태 (오늘 기준)</th>
                   </tr>
@@ -1396,9 +1397,10 @@
 
           <!-- Legend -->
           <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;">
+            <span class="badge b-rose">공휴일 · 대체공휴일</span>
             <span class="badge b-blue">출타 일정</span>
             <span class="badge b-indigo">성과제 발생일</span>
-            <span class="badge b-rose">포상 6개월 만료</span>
+            <span class="badge b-amber">포상 6개월 만료</span>
             <span class="badge b-emerald">진급일 / 입대·전역</span>
           </div>
 
@@ -1481,7 +1483,7 @@
               <strong>1. 입대일 및 오늘 날짜 자동 계산:</strong> 대시보드 상단에서 <b>입대일</b>을 지정하면 공군 21개월 복무 기준 전역일이 자동 계산되며, 실행 시점의 <b>오늘 날짜</b>를 기준으로 복무 진행률(%)과 사용 가능 성과제 개수가 즉시 산출됩니다.
             </div>
             <div>
-              <strong>2. 성과제 외박 계산 규칙:</strong> 설정된 기산일부터 주기(기본 <code>8주</code>)마다 1회씩 누적 적립됩니다. <b>이미 사용한 성과제(출타 일정 등록분 + 직접 차감 입력분)는 사용 가능 개수에서 즉시 제외</b>되며, 1회당 발급 일수(예: 4일) 단위로만 일괄 차감됩니다.
+              <strong>2. 성과제 외박 계산 규칙:</strong> <code>휴가관리</code> 탭에서 직접 입력한 <b>성과제 기산일</b>에는 0개로 시작하며, 기산일로부터 주기(예: <code>8주</code>)가 지난 날 첫 번째 성과제가 발생합니다. <b>이미 사용한 성과제(출타 일정 등록분 + 직접 차감 입력분)는 사용 가능 개수에서 즉시 제외</b>됩니다.
             </div>
             <div>
               <strong>3. TMO(후급증) 자동 판정 규정:</strong>
@@ -1551,6 +1553,132 @@
 
   const STORAGE_KEY = 'af_leave_workspace_v5';
 
+  // ==================== KOREAN PUBLIC HOLIDAYS (2025~2029) ====================
+  const KR_HOLIDAYS = {
+    // 2025
+    '2025-01-01': '신정',
+    '2025-01-27': '임시공휴일',
+    '2025-01-28': '설날 연휴',
+    '2025-01-29': '설날',
+    '2025-01-30': '설날 연휴',
+    '2025-03-01': '삼일절',
+    '2025-03-03': '대체공휴일(삼일절)',
+    '2025-05-05': '어린이날·부처님오신날',
+    '2025-05-06': '대체공휴일',
+    '2025-06-03': '대통령선거일',
+    '2025-06-06': '현충일',
+    '2025-08-15': '광복절',
+    '2025-10-03': '개천절',
+    '2025-10-05': '추석 연휴',
+    '2025-10-06': '추석',
+    '2025-10-07': '추석 연휴',
+    '2025-10-08': '대체공휴일(추석)',
+    '2025-10-09': '한글날',
+    '2025-12-25': '성탄절',
+
+    // 2026
+    '2026-01-01': '신정',
+    '2026-02-16': '설날 연휴',
+    '2026-02-17': '설날',
+    '2026-02-18': '설날 연휴',
+    '2026-03-01': '삼일절',
+    '2026-03-02': '대체공휴일(삼일절)',
+    '2026-05-05': '어린이날',
+    '2026-05-24': '부처님오신날',
+    '2026-05-25': '대체공휴일(석가탄신일)',
+    '2026-06-03': '지방선거일',
+    '2026-06-06': '현충일',
+    '2026-08-15': '광복절',
+    '2026-08-17': '대체공휴일(광복절)',
+    '2026-09-24': '추석 연휴',
+    '2026-09-25': '추석',
+    '2026-09-26': '추석 연휴',
+    '2026-10-03': '개천절',
+    '2026-10-05': '대체공휴일(개천절)',
+    '2026-10-09': '한글날',
+    '2026-12-25': '성탄절',
+
+    // 2027
+    '2027-01-01': '신정',
+    '2027-02-06': '설날 연휴',
+    '2027-02-07': '설날',
+    '2027-02-08': '설날 연휴',
+    '2027-02-09': '대체공휴일(설날)',
+    '2027-03-01': '삼일절',
+    '2027-05-05': '어린이날',
+    '2027-05-13': '부처님오신날',
+    '2027-06-06': '현충일',
+    '2027-08-15': '광복절',
+    '2027-08-16': '대체공휴일(광복절)',
+    '2027-09-14': '추석 연휴',
+    '2027-09-15': '추석',
+    '2027-09-16': '추석 연휴',
+    '2027-10-03': '개천절',
+    '2027-10-04': '대체공휴일(개천절)',
+    '2027-10-09': '한글날',
+    '2027-10-11': '대체공휴일(한글날)',
+    '2027-12-25': '성탄절',
+    '2027-12-27': '대체공휴일(성탄절)',
+
+    // 2028
+    '2028-01-01': '신정',
+    '2028-01-26': '설날 연휴',
+    '2028-01-27': '설날',
+    '2028-01-28': '설날 연휴',
+    '2028-03-01': '삼일절',
+    '2028-04-12': '국회의원선거일',
+    '2028-05-02': '부처님오신날',
+    '2028-05-05': '어린이날',
+    '2028-06-06': '현충일',
+    '2028-08-15': '광복절',
+    '2028-10-02': '추석 연휴',
+    '2028-10-03': '추석·개천절',
+    '2028-10-04': '추석 연휴',
+    '2028-10-05': '대체공휴일(개천절·추석)',
+    '2028-10-09': '한글날',
+    '2028-12-25': '성탄절',
+
+    // 2029
+    '2029-01-01': '신정',
+    '2029-02-12': '설날 연휴',
+    '2029-02-13': '설날',
+    '2029-02-14': '설날 연휴',
+    '2029-03-01': '삼일절',
+    '2029-05-05': '어린이날',
+    '2029-05-07': '대체공휴일(어린이날)',
+    '2029-05-20': '부처님오신날',
+    '2029-05-21': '대체공휴일(석가탄신일)',
+    '2029-06-06': '현충일',
+    '2029-08-15': '광복절',
+    '2029-09-21': '추석 연휴',
+    '2029-09-22': '추석',
+    '2029-09-23': '추석 연휴',
+    '2029-09-24': '대체공휴일(추석)',
+    '2029-10-03': '개천절',
+    '2029-10-09': '한글날',
+    '2029-12-25': '성탄절'
+  };
+
+  const SOLAR_FIXED_HOLIDAYS = {
+    '01-01': '신정',
+    '03-01': '삼일절',
+    '05-05': '어린이날',
+    '06-06': '현충일',
+    '08-15': '광복절',
+    '10-03': '개천절',
+    '10-09': '한글날',
+    '12-25': '성탄절'
+  };
+
+  function getHolidayName(ymd) {
+    if (KR_HOLIDAYS[ymd]) return KR_HOLIDAYS[ymd];
+    const year = Number(ymd.slice(0, 4));
+    if (year < 2025 || year > 2029) {
+      return SOLAR_FIXED_HOLIDAYS[ymd.slice(5)] || null;
+    }
+    return null;
+  }
+
   // ==================== DATE HELPERS ====================
   function parseYMD(str) {
     if (!str) return null;
@@ -1586,7 +1714,6 @@
   }
 
   function calcRokafDischargeDate(enlistYmd) {
-    // 공군 병 21개월 복무 기준: 입대일 + 21개월 - 1일
     return addDays(addMonths(enlistYmd, 21), -1);
   }
 
@@ -1603,7 +1730,7 @@
   const TODAY_YMD = getTodayYMD();
 
   const DEFAULT_STATE = {
-    version: 5,
+    version: 6,
     updatedAt: 0,
     lastExportAt: null,
     enlistDate: '2026-08-31',
@@ -1612,7 +1739,6 @@
     annualTotal: 28,
     perfPreset: '8w4d',
     perfStartDate: '2026-10-05',
-    perfStartManual: false,
     perfWeeks: 8,
     perfDays: 4,
     manualPerfUsed: 0,
@@ -1945,7 +2071,6 @@
   // ==================== CORE CALCULATIONS ====================
   function getRank(refYmd, enlistYmd) {
     const e = parseYMD(enlistYmd);
-    // 공군 병 진급 기준: 입대 후 3개월째 1일 일병, +6개월 상병, +6개월 병장
     const pfcDate = formatYMD(new Date(e.getFullYear(), e.getMonth() + 3, 1, 12));
     const cplDate = formatYMD(new Date(e.getFullYear(), e.getMonth() + 9, 1, 12));
     const sgtDate = formatYMD(new Date(e.getFullYear(), e.getMonth() + 15, 1, 12));
@@ -1960,9 +2085,12 @@
 
   function getPerformanceCycles() {
     const cycles = [];
+    if (!state.perfStartDate) return cycles;
     const stepDays = Math.max(1, Number(state.perfWeeks) || 8) * 7;
     const passDays = Math.max(1, Number(state.perfDays) || 4);
-    let cur = state.perfStartDate;
+
+    // 기산일(perfStartDate)에는 0개이며, 첫 주기가 경과한 날(기산일 + stepDays)에 1회차 발생
+    let cur = addDays(state.perfStartDate, stepDays);
     let idx = 1;
     while (cur && cur <= state.dischargeDate && idx <= 40) {
       cycles.push({
@@ -2188,9 +2316,10 @@
     document.getElementById('hero-served-text').textContent = `입대일(${state.enlistDate}) 기준 복무 ${servedDays}일 / 총 ${totalServiceDays}일`;
     document.getElementById('hero-pct-text').textContent = `복무율 ${pctStr}%`;
 
-    // Performance 4 metrics (오늘 날짜 기준 사용 가능 개수 강조, 사용분 제외)
+    // Performance 4 metrics
     const passNights = Math.max(0, bal.passDays - 1);
     document.getElementById('dash-perf-type-label').textContent = `${state.perfWeeks}주 ${passNights}박 ${bal.passDays}일`;
+    document.getElementById('dash-perf-start-label').textContent = state.perfStartDate;
     const nextCycle = bal.cycles.find(c => c.date > state.refDate);
     document.getElementById('dash-next-perf-dday').textContent = nextCycle
       ? `다음 ${nextCycle.index}회차 D-${diffDays(state.refDate, nextCycle.date)} (${nextCycle.date.slice(5)})`
@@ -2200,7 +2329,7 @@
     document.getElementById('stat-perf-avail-days').textContent = `사용 완료 ${bal.perfUsedCount}회 제외 · ${bal.perfAvailCount * bal.passDays}일 가능`;
 
     document.getElementById('stat-perf-earned').textContent = `${bal.perfEarnedCount}회`;
-    document.getElementById('stat-perf-earned-days').textContent = `총 ${bal.perfEarnedCount * bal.passDays}일 발생 (사용분 포함)`;
+    document.getElementById('stat-perf-earned-days').textContent = `총 ${bal.perfEarnedCount * bal.passDays}일 발생 (기산일+주기 경과)`;
 
     document.getElementById('stat-perf-used').textContent = `${bal.perfUsedCount}회`;
     document.getElementById('stat-perf-used-days').textContent = `총 ${bal.perfUsedCount * bal.passDays}일 사용 (잔여에서 제외됨)`;
@@ -2294,7 +2423,6 @@
 
     updateTripPreview();
 
-    // Render registered trips
     const listEl = document.getElementById('trip-list-container');
     document.getElementById('trip-list-count').textContent = `${state.trips.length}건`;
     if (state.trips.length === 0) {
@@ -2365,23 +2493,19 @@
     const bal = computeBalances();
     let rem = totalDays;
 
-    // 1. Today's available whole performance passes
     const maxPerfByDays = Math.floor(rem / bal.passDays);
     const takePerf = Math.min(maxPerfByDays, bal.perfAvailCount);
     alloc.perfCount = takePerf;
     rem -= takePerf * bal.passDays;
 
-    // 2. Expiring reward leaves
     const takeReward = Math.min(rem, bal.rewardAvailValid);
     alloc.rewardDays = takeReward;
     rem -= takeReward;
 
-    // 3. Consolation leaves
     const takeConsol = Math.min(rem, bal.consolAvail);
     alloc.consolDays = takeConsol;
     rem -= takeConsol;
 
-    // 4. Annual leaves (last so TMO eligibility is preserved when possible)
     const takeAnnual = Math.min(rem, bal.annualAvail);
     alloc.annualDays = takeAnnual;
     rem -= takeAnnual;
@@ -2507,7 +2631,7 @@
     document.getElementById('perf-used-breakdown-hint').textContent =
       `출타 일정 사용 ${bal.tripPerfUsedCount}회 + 직접 차감 ${bal.manualPerfUsedCount}회 = 총 ${bal.perfUsedCount}회 제외됨 (오늘 기준 ${bal.perfAvailCount}회 사용 가능)`;
 
-    // Performance cycle table
+    document.getElementById('perf-summary-start').textContent = state.perfStartDate;
     document.getElementById('perf-cycle-total-count').textContent = bal.cycles.length;
     const tbody = document.getElementById('perf-cycle-tbody');
     tbody.innerHTML = bal.cycles.map(c => `
@@ -2522,7 +2646,6 @@
       </tr>
     `).join('');
 
-    // Consolation list
     const consolList = document.getElementById('consol-list');
     if (state.consolLeaves.length === 0) {
       consolList.innerHTML = `<div style="font-size:13px; color:var(--text-muted);">기입된 위로휴가가 없습니다. 위 입력창에서 직접 추가하세요.</div>`;
@@ -2542,7 +2665,6 @@
       `).join('');
     }
 
-    // Reward list
     document.getElementById('reward-cap-badge').textContent = `${bal.rewardTotalRaw} / 18일`;
     const rewardList = document.getElementById('reward-list');
     if (bal.rewardBreakdown.length === 0) {
@@ -2674,30 +2796,10 @@
     if (!newEnlist) return;
     state.enlistDate = newEnlist;
     state.dischargeDate = calcRokafDischargeDate(newEnlist);
-    if (!state.perfStartManual) {
-      state.perfStartDate = addDays(newEnlist, 35);
-    }
     syncInputsFromState();
     persistState(true);
     renderAll();
     showToast(`입대일(${newEnlist}) 기준 전역일(${state.dischargeDate}) 및 복무율이 반영되었습니다.`);
-  };
-
-  window.onManualPerfStartChange = function(val) {
-    if (!val) return;
-    state.perfStartDate = val;
-    state.perfStartManual = true;
-    persistState(true);
-    renderAll();
-  };
-
-  window.syncPerfStartToEnlist = function() {
-    state.perfStartManual = false;
-    state.perfStartDate = addDays(state.enlistDate, 35);
-    document.getElementById('perf-start-date').value = state.perfStartDate;
-    persistState(true);
-    renderAll();
-    showToast(`성과제 기산일이 입대일+35일(${state.perfStartDate})로 맞춰졌습니다.`);
   };
 
   window.saveBaseSettings = function() {
@@ -2728,13 +2830,29 @@
     pushEv(milestones.cplDate, { type: 'milestone', color: 'b-emerald', label: '상병 진급' });
     pushEv(milestones.sgtDate, { type: 'milestone', color: 'b-emerald', label: '병장 진급' });
 
+    // 성과제 기산일(시작점) 표시
+    if (state.perfStartDate) {
+      pushEv(state.perfStartDate, {
+        type: 'perf-start',
+        color: 'b-slate',
+        label: '성과제 기산일',
+        detail: `이 날짜부터 ${state.perfWeeks}주 경과 시 첫 성과제(1회차)가 발생합니다.`
+      });
+    }
+
+    // 기산일 + 주기 경과 후 실제 성과제 발생일 표시
     for (const c of getPerformanceCycles()) {
-      pushEv(c.date, { type: 'perf', color: 'b-indigo', label: `성과제 ${c.index}회 발생` });
+      pushEv(c.date, {
+        type: 'perf',
+        color: 'b-indigo',
+        label: `성과제 ${c.index}회 발생`,
+        detail: `${c.days - 1}박 ${c.days}일 (${c.days}일) 부여`
+      });
     }
 
     for (const r of state.rewardLeaves) {
       const exp = r.expiresAt || addMonths(r.date, 6);
-      pushEv(exp, { type: 'reward-exp', color: 'b-rose', label: `포상만료(${r.note || '포상'})` });
+      pushEv(exp, { type: 'reward-exp', color: 'b-amber', label: `포상만료(${r.note || '포상'})` });
     }
 
     for (const t of state.trips) {
@@ -2769,18 +2887,26 @@
     for (let i = 0; i < 42; i++) {
       const d = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + i, 12);
       const ymd = formatYMD(d);
+      const dow = d.getDay();
       const isOther = d.getMonth() !== calMonth;
       const isToday = ymd === state.refDate;
       const isSelected = ymd === calSelectedDate;
+      const holidayName = getHolidayName(ymd);
       const evs = eventsMap[ymd] || [];
 
-      const pillsHtml = evs.slice(0, 3).map(ev =>
+      const allItems = holidayName
+        ? [{ color: 'b-rose', label: holidayName }, ...evs]
+        : evs;
+
+      const pillsHtml = allItems.slice(0, 3).map(ev =>
         `<div class="cal-pill ${ev.color}">${escapeHtml(ev.label)}</div>`
-      ).join('') + (evs.length > 3 ? `<div style="font-size:10px; color:var(--text-muted);">+${evs.length - 3}건</div>` : '');
+      ).join('') + (allItems.length > 3 ? `<div style="font-size:10px; color:var(--text-muted);">+${allItems.length - 3}건</div>` : '');
+
+      const dayNumClass = (dow === 0 || holidayName) ? 'red-day' : (dow === 6 ? 'blue-day' : '');
 
       html += `
-        <div class="cal-cell ${isOther ? 'other-month' : ''} ${isToday ? 'is-today' : ''} ${isSelected ? 'is-selected' : ''}" onclick="selectCalDate('${ymd}')">
-          <div class="cal-day-num">
+        <div class="cal-cell ${isOther ? 'other-month' : ''} ${holidayName ? 'is-holiday' : ''} ${isToday ? 'is-today' : ''} ${isSelected ? 'is-selected' : ''}" onclick="selectCalDate('${ymd}')">
+          <div class="cal-day-num ${dayNumClass}">
             <span>${d.getDate()}</span>
             ${isToday ? '<span style="font-size:9px; color:var(--primary);">오늘</span>' : ''}
           </div>
@@ -2790,13 +2916,21 @@
     }
     grid.innerHTML = html;
 
-    document.getElementById('cal-selected-title').textContent = `${calSelectedDate} 일정 상세`;
+    const selHoliday = getHolidayName(calSelectedDate);
+    document.getElementById('cal-selected-title').textContent = selHoliday
+      ? `${calSelectedDate} (${selHoliday})`
+      : `${calSelectedDate} 일정 상세`;
+
     const selEvs = eventsMap[calSelectedDate] || [];
+    const displayItems = selHoliday
+      ? [{ color: 'b-rose', label: `법정공휴일 · ${selHoliday}`, detail: '관공서의 공휴일에 관한 규정 기준 휴일' }, ...selEvs]
+      : selEvs;
+
     const selBox = document.getElementById('cal-selected-events');
-    if (selEvs.length === 0) {
+    if (displayItems.length === 0) {
       selBox.innerHTML = `<div style="font-size:13px; color:var(--text-muted);">이 날짜에 등록된 출타 또는 주요 기준일이 없습니다.</div>`;
     } else {
-      selBox.innerHTML = selEvs.map(ev => `
+      selBox.innerHTML = displayItems.map(ev => `
         <div class="list-item">
           <div class="list-item-main">
             <div class="list-item-title">
