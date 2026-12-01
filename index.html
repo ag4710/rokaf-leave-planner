@@ -375,6 +375,15 @@
     width: 100%;
   }
 
+  .stat-card.rank-current {
+    border-color: var(--primary);
+    background: var(--primary-light);
+  }
+
+  .stat-card.rank-locked {
+    background: var(--surface-2);
+  }
+
   .stat-label {
     font-size: 0.75rem;
     font-weight: 600;
@@ -638,6 +647,11 @@
     min-width: 0;
   }
 
+  .stepper-row.annual-rank-row {
+    background: #f4f8ff;
+    border-color: #bfdbfe;
+  }
+
   .stepper-info {
     display: flex;
     flex-direction: column;
@@ -690,6 +704,7 @@
     font-size: 0.7rem;
     font-weight: 700;
     max-width: 100%;
+    white-space: nowrap;
   }
   .b-indigo { background: var(--indigo-light); color: var(--indigo); }
   .b-violet { background: var(--violet-light); color: var(--violet); }
@@ -1217,7 +1232,7 @@
       </div>
       <div style="min-width:0;">
         <div class="brand-title">공군 휴가 워크스페이스</div>
-        <div class="brand-sub">오늘 날짜 자동 동기화</div>
+        <div class="brand-sub">계급별 연가 · 오늘 자동 동기화</div>
       </div>
     </div>
 
@@ -1355,14 +1370,14 @@
           </div>
         </div>
 
-        <!-- Leave Balances Grid -->
+        <!-- Leave Balances Grid (Today-based) -->
         <div style="min-width:0;">
           <div style="font-size:0.875rem; font-weight:800; color:var(--text); margin-bottom:0.5rem;">휴가 종류별 잔여 일수 (오늘 날짜 기준)</div>
           <div class="grid-4">
             <div class="stat-card">
-              <span class="stat-label">정기휴가 (연가)</span>
-              <span class="stat-val" style="color:var(--primary);" id="stat-annual-avail">28일</span>
-              <span class="stat-desc" id="stat-annual-desc">총 28일 중 0일 사용</span>
+              <span class="stat-label">정기휴가 (연가·현재 계급까지)</span>
+              <span class="stat-val" style="color:var(--primary);" id="stat-annual-avail">10일</span>
+              <span class="stat-desc" id="stat-annual-desc">전체 28일 중 0일 사용</span>
             </div>
             <div class="stat-card">
               <span class="stat-label">위로휴가 (직접 기입)</span>
@@ -1376,10 +1391,19 @@
             </div>
             <div class="stat-card">
               <span class="stat-label">오늘 기준 총 가용 일수</span>
-              <span class="stat-val" style="color:var(--text);" id="stat-total-avail">28일</span>
-              <span class="stat-desc" id="stat-total-future">미래 성과제 포함 총 68일</span>
+              <span class="stat-val" style="color:var(--text);" id="stat-total-avail">10일</span>
+              <span class="stat-desc" id="stat-total-future">미도래 계급·성과제 포함 68일</span>
             </div>
           </div>
+        </div>
+
+        <!-- Rank-by-Rank Annual Leave Breakdown -->
+        <div style="min-width:0;">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.5rem; flex-wrap:wrap; gap:0.375rem;">
+            <span style="font-size:0.875rem; font-weight:800; color:var(--text);">계급별 정기휴가(연가) 현황</span>
+            <span class="badge b-blue" id="dash-annual-total-badge">복무 전체 28일 · 사용 0일 · 잔여 28일</span>
+          </div>
+          <div class="grid-4" id="dash-rank-annual-grid"></div>
         </div>
 
         <!-- Expiring Reward Warning + Upcoming Trips -->
@@ -1416,7 +1440,7 @@
             <div class="card-header">
               <div class="card-header-main">
                 <div class="card-title">새 출타 일정 등록 &amp; 조합 계산</div>
-                <div class="card-sub">성과제는 1회 단위(예: 4일)로 일괄 차감되며 분할 사용이 불가합니다.</div>
+                <div class="card-sub">선택한 출타 기간의 계급에서 사용 가능한 연가만 표시됩니다.</div>
               </div>
               <button class="btn btn-soft btn-sm" onclick="autoAllocateTrip()">자동 배분</button>
             </div>
@@ -1450,6 +1474,9 @@
               <span style="font-weight:700; font-size:0.8125rem; color:var(--primary-dark);">선택 기간 총 출타 일수</span>
               <span style="font-weight:800; font-size:1rem; color:var(--primary);" id="trip-total-label">3박 4일 (총 4일)</span>
             </div>
+
+            <!-- Cross-Rank Info Banner (Rendered dynamically when trip crosses promotion date) -->
+            <div id="trip-rank-span-box" class="alert alert-info" style="display:none; margin-bottom:0.75rem;"></div>
 
             <!-- Allocation Steppers -->
             <div class="stepper-stack">
@@ -1501,17 +1528,8 @@
                 </div>
               </div>
 
-              <div class="stepper-row">
-                <div class="stepper-info">
-                  <span style="font-weight:700; font-size:0.8125rem; color:var(--primary);">정기휴가 (연가) — 1일이라도 포함 시 TMO 미발행</span>
-                  <span style="font-size:0.72rem; color:var(--text-muted);" id="alloc-annual-hint">잔여 28일</span>
-                </div>
-                <div class="stepper-controls">
-                  <button type="button" class="step-btn" onclick="adjustAlloc('annualDays', -1)">−</button>
-                  <span class="step-val" id="alloc-annual-val">0일</span>
-                  <button type="button" class="step-btn" onclick="adjustAlloc('annualDays', 1)">+</button>
-                </div>
-              </div>
+              <!-- Dynamic Rank-Specific Annual Leave Steppers -->
+              <div id="dynamic-rank-annual-steppers" style="display:flex; flex-direction:column; gap:0.5rem;"></div>
             </div>
 
             <!-- Allocation Status & Live TMO Verdict -->
@@ -1682,12 +1700,15 @@
           </div>
         </div>
 
-        <!-- Base Service & Annual Leave Settings -->
+        <!-- Base Service & Rank Annual Leave Settings -->
         <div class="card">
           <div class="card-header">
-            <div class="card-title">복무 기본 정보 및 정기휴가(연가) 설정</div>
+            <div class="card-header-main">
+              <div class="card-title">복무 기본 정보 및 계급별 정기휴가(연가) 설정</div>
+              <div class="card-sub">진급일 이전에는 상위 계급 연가를 사용할 수 없으며, 미사용 연가는 진급 후 이월 사용 가능합니다.</div>
+            </div>
           </div>
-          <div class="form-3col" style="margin-bottom:0;">
+          <div class="form-3col">
             <div class="field">
               <label for="set-enlist">입대일 (전역일 자동계산)</label>
               <input type="date" id="set-enlist" class="input" onchange="onEnlistDateChange(this.value)">
@@ -1697,12 +1718,32 @@
               <input type="date" id="set-discharge" class="input" onchange="saveBaseSettings()">
             </div>
             <div class="field">
-              <label for="set-annual-total">정기휴가(연가) 총 일수</label>
-              <select id="set-annual-total" class="select" onchange="saveBaseSettings()">
+              <label for="set-annual-preset">정기휴가(연가) 복무 지역 기준</label>
+              <select id="set-annual-preset" class="select" onchange="onAnnualPresetChange(this.value)">
                 <option value="28">일반지역 (총 28일: 일병10/상병8/병장10)</option>
-                <option value="37">3급지 격오지 (총 37일)</option>
-                <option value="46">1~2급지 격오지 (총 46일)</option>
+                <option value="37">3급지 격오지 (총 37일: 일병13/상병11/병장13)</option>
+                <option value="46">1~2급지 격오지 (총 46일: 일병16/상병14/병장16)</option>
+                <option value="custom">계급별 일수 직접 설정</option>
               </select>
+            </div>
+          </div>
+
+          <div class="grid-4" style="margin-top:0.25rem;">
+            <div class="field">
+              <label for="quota-pvt">이병 연가 (일)</label>
+              <input type="number" id="quota-pvt" class="input" min="0" max="30" onchange="onRankQuotaInputChange()">
+            </div>
+            <div class="field">
+              <label for="quota-pfc">일병 연가 (일)</label>
+              <input type="number" id="quota-pfc" class="input" min="0" max="30" onchange="onRankQuotaInputChange()">
+            </div>
+            <div class="field">
+              <label for="quota-cpl">상병 연가 (일)</label>
+              <input type="number" id="quota-cpl" class="input" min="0" max="30" onchange="onRankQuotaInputChange()">
+            </div>
+            <div class="field">
+              <label for="quota-sgt">병장 연가 (일)</label>
+              <input type="number" id="quota-sgt" class="input" min="0" max="30" onchange="onRankQuotaInputChange()">
             </div>
           </div>
         </div>
@@ -1808,7 +1849,7 @@
           </div>
           <div style="display:flex; flex-direction:column; gap:0.625rem; font-size:0.8125rem; color:var(--text-sub);">
             <div>
-              <strong>1. 입대일 및 오늘 날짜 자동 계산:</strong> 대시보드 상단에서 <b>입대일</b>을 지정하면 공군 21개월 복무 기준 전역일이 자동 계산되며, 실행 시점의 <b>오늘 날짜</b>를 기준으로 복무 진행률(%)과 사용 가능 성과제 개수가 즉시 산출됩니다.
+              <strong>1. 계급별 연가 분리 및 전환 기간 처리:</strong> 대시보드에서 <b>이병·일병·상병·병장</b> 각각의 연가 부여·사용·잔여 일수를 확인할 수 있습니다. 출타 계획 시에는 해당 출타 기간의 계급에서 사용 가능한 연가만 표시되며, 진급일을 끼고 출타하는 경우 상위 계급 연가는 진급일 이후 날짜 수만큼만 사용되도록 자동 제한됩니다.
             </div>
             <div>
               <strong>2. 성과제 외박 계산 규칙:</strong> <code>휴가관리</code> 탭에서 직접 입력한 <b>성과제 기산일</b>에는 0개로 시작하며, 기산일로부터 주기(예: <code>8주</code>)가 지난 날 첫 번째 성과제가 발생합니다. <b>이미 사용한 성과제(출타 일정 등록분 + 직접 차감 입력분)는 사용 가능 개수에서 즉시 제외</b>됩니다.
@@ -1879,7 +1920,20 @@
 (function() {
   'use strict';
 
-  const STORAGE_KEY = 'af_leave_workspace_v5';
+  const STORAGE_KEY = 'af_leave_workspace_v7';
+  const RANK_KEYS = ['pvt', 'pfc', 'cpl', 'sgt'];
+  const RANK_LABELS = {
+    pvt: '이병',
+    pfc: '일병',
+    cpl: '상병',
+    sgt: '병장'
+  };
+
+  const ANNUAL_PRESETS = {
+    '28': { pvt: 0, pfc: 10, cpl: 8, sgt: 10 },
+    '37': { pvt: 0, pfc: 13, cpl: 11, sgt: 13 },
+    '46': { pvt: 0, pfc: 16, cpl: 14, sgt: 16 }
+  };
 
   // ==================== KOREAN PUBLIC HOLIDAYS (2025~2029) ====================
   const KR_HOLIDAYS = {
@@ -2053,12 +2107,14 @@
   const TODAY_YMD = getTodayYMD();
 
   const DEFAULT_STATE = {
-    version: 6,
+    version: 7,
     updatedAt: 0,
     lastExportAt: null,
     enlistDate: '2026-08-31',
     dischargeDate: '2028-05-30',
     refDate: TODAY_YMD,
+    annualPreset: '28',
+    annualQuotas: { pvt: 0, pfc: 10, cpl: 8, sgt: 10 },
     annualTotal: 28,
     perfPreset: '8w4d',
     perfStartDate: '2026-10-05',
@@ -2078,7 +2134,7 @@
     perfCount: 0,
     rewardDays: 0,
     consolDays: 0,
-    annualDays: 0,
+    annualByRank: { pvt: 0, pfc: 0, cpl: 0, sgt: 0 },
     specialDays: 0
   };
 
@@ -2111,6 +2167,33 @@
     }
   }
 
+  function normalizeLoadedState(rawState) {
+    const merged = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), rawState || {});
+    if (!merged.annualQuotas || typeof merged.annualQuotas !== 'object') {
+      const presetKey = String(merged.annualTotal || '28');
+      if (ANNUAL_PRESETS[presetKey]) {
+        merged.annualPreset = presetKey;
+        merged.annualQuotas = { ...ANNUAL_PRESETS[presetKey] };
+      } else {
+        const tot = Math.max(0, Number(merged.annualTotal) || 28);
+        const pfc = Math.round(tot * (10 / 28));
+        const cpl = Math.round(tot * (8 / 28));
+        const sgt = Math.max(0, tot - pfc - cpl);
+        merged.annualPreset = 'custom';
+        merged.annualQuotas = { pvt: 0, pfc, cpl, sgt };
+      }
+    } else {
+      merged.annualQuotas = {
+        pvt: Math.max(0, Number(merged.annualQuotas.pvt) || 0),
+        pfc: Math.max(0, Number(merged.annualQuotas.pfc) || 0),
+        cpl: Math.max(0, Number(merged.annualQuotas.cpl) || 0),
+        sgt: Math.max(0, Number(merged.annualQuotas.sgt) || 0)
+      };
+    }
+    merged.annualTotal = RANK_KEYS.reduce((s, k) => s + merged.annualQuotas[k], 0);
+    return merged;
+  }
+
   function loadInitialState() {
     storageAvailable = checkStorageAvailable();
     const embedded = readEmbeddedState();
@@ -2118,7 +2201,7 @@
 
     if (storageAvailable) {
       try {
-        const rawLocal = window.localStorage.getItem(STORAGE_KEY);
+        const rawLocal = window.localStorage.getItem(STORAGE_KEY) || window.localStorage.getItem('af_leave_workspace_v5');
         if (rawLocal) local = JSON.parse(rawLocal);
       } catch (e) {
         local = null;
@@ -2132,10 +2215,7 @@
       chosen = embedded || local;
     }
 
-    if (chosen) {
-      state = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), chosen);
-    }
-
+    state = normalizeLoadedState(chosen);
     state.refDate = getTodayYMD();
 
     if (storageAvailable) {
@@ -2314,7 +2394,7 @@
         return;
       }
 
-      state = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), imported);
+      state = normalizeLoadedState(imported);
       state.refDate = getTodayYMD();
       hasUnsavedFileChanges = false;
       persistState(false);
@@ -2359,7 +2439,7 @@
         parsed = JSON.parse(decoded);
       }
       if (!parsed || !parsed.enlistDate) throw new Error('Invalid');
-      state = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
+      state = normalizeLoadedState(parsed);
       state.refDate = getTodayYMD();
       persistState(true);
       syncInputsFromState();
@@ -2388,21 +2468,88 @@
     showToast('전체 내용이 클립보드에 복사되었습니다.');
   };
 
-  // ==================== CORE CALCULATIONS ====================
-  function getRank(refYmd, enlistYmd) {
+  // ==================== RANK & DATE RANGE CALCULATIONS ====================
+  function getRankSchedule(enlistYmd, dischargeYmd) {
     const e = parseYMD(enlistYmd);
     const pfcDate = formatYMD(new Date(e.getFullYear(), e.getMonth() + 3, 1, 12));
     const cplDate = formatYMD(new Date(e.getFullYear(), e.getMonth() + 9, 1, 12));
     const sgtDate = formatYMD(new Date(e.getFullYear(), e.getMonth() + 15, 1, 12));
 
-    if (refYmd < enlistYmd) return { rank: '입대 전', milestones: { pfcDate, cplDate, sgtDate } };
-    if (refYmd < pfcDate) return { rank: '이병', milestones: { pfcDate, cplDate, sgtDate } };
-    if (refYmd < cplDate) return { rank: '일병', milestones: { pfcDate, cplDate, sgtDate } };
-    if (refYmd < sgtDate) return { rank: '상병', milestones: { pfcDate, cplDate, sgtDate } };
-    if (refYmd <= state.dischargeDate) return { rank: '병장', milestones: { pfcDate, cplDate, sgtDate } };
-    return { rank: '예비역 (전역)', milestones: { pfcDate, cplDate, sgtDate } };
+    return {
+      milestones: { pfcDate, cplDate, sgtDate },
+      ranges: {
+        pvt: { start: enlistYmd, end: addDays(pfcDate, -1) },
+        pfc: { start: pfcDate, end: addDays(cplDate, -1) },
+        cpl: { start: cplDate, end: addDays(sgtDate, -1) },
+        sgt: { start: sgtDate, end: dischargeYmd }
+      }
+    };
   }
 
+  function getRankKeyForDate(ymd, enlistYmd, dischargeYmd) {
+    if (!ymd || ymd < enlistYmd) return 'pre';
+    if (ymd > dischargeYmd) return 'post';
+    const { milestones } = getRankSchedule(enlistYmd, dischargeYmd);
+    if (ymd < milestones.pfcDate) return 'pvt';
+    if (ymd < milestones.cplDate) return 'pfc';
+    if (ymd < milestones.sgtDate) return 'cpl';
+    return 'sgt';
+  }
+
+  function getRank(refYmd, enlistYmd) {
+    const { milestones } = getRankSchedule(enlistYmd, state.dischargeDate);
+    const key = getRankKeyForDate(refYmd, enlistYmd, state.dischargeDate);
+    const map = {
+      pre: '입대 전',
+      pvt: '이병',
+      pfc: '일병',
+      cpl: '상병',
+      sgt: '병장',
+      post: '예비역 (전역)'
+    };
+    return { key, rank: map[key] || '이병', milestones };
+  }
+
+  function analyzeTripRankWindow(startYmd, endYmd) {
+    const daysByRank = { pvt: 0, pfc: 0, cpl: 0, sgt: 0 };
+    const dateSpanByRank = { pvt: null, pfc: null, cpl: null, sgt: null };
+    let outOfServiceDays = 0;
+
+    if (!startYmd || !endYmd || endYmd < startYmd) {
+      return { daysByRank, dateSpanByRank, highestRankIdx: -1, activeRankKeys: [], outOfServiceDays: 0 };
+    }
+
+    const total = Math.min(90, diffDays(startYmd, endYmd) + 1);
+    let highestRankIdx = -1;
+
+    for (let i = 0; i < total; i++) {
+      const cur = addDays(startYmd, i);
+      const rk = getRankKeyForDate(cur, state.enlistDate, state.dischargeDate);
+      const idx = RANK_KEYS.indexOf(rk);
+      if (idx >= 0) {
+        daysByRank[rk] += 1;
+        if (!dateSpanByRank[rk]) {
+          dateSpanByRank[rk] = { start: cur, end: cur };
+        } else {
+          dateSpanByRank[rk].end = cur;
+        }
+        if (idx > highestRankIdx) highestRankIdx = idx;
+      } else {
+        outOfServiceDays += 1;
+      }
+    }
+
+    const activeRankKeys = RANK_KEYS.filter(k => daysByRank[k] > 0);
+    return {
+      daysByRank,
+      dateSpanByRank,
+      highestRankIdx,
+      activeRankKeys,
+      outOfServiceDays
+    };
+  }
+
+  // ==================== CORE BALANCES ====================
   function getPerformanceCycles() {
     const cycles = [];
     if (!state.perfStartDate) return cycles;
@@ -2424,6 +2571,36 @@
     return cycles;
   }
 
+  function getTripAnnualBreakdown(trip, runningAvailByRank) {
+    if (trip.annualByRank && typeof trip.annualByRank === 'object') {
+      return {
+        pvt: Math.max(0, Number(trip.annualByRank.pvt) || 0),
+        pfc: Math.max(0, Number(trip.annualByRank.pfc) || 0),
+        cpl: Math.max(0, Number(trip.annualByRank.cpl) || 0),
+        sgt: Math.max(0, Number(trip.annualByRank.sgt) || 0)
+      };
+    }
+
+    // Legacy trip migration fallback
+    let need = Math.max(0, Number(trip.annualDays) || 0);
+    const res = { pvt: 0, pfc: 0, cpl: 0, sgt: 0 };
+    if (need === 0) return res;
+
+    const win = analyzeTripRankWindow(trip.startDate, trip.endDate);
+    for (let i = 0; i <= win.highestRankIdx && need > 0; i++) {
+      const rk = RANK_KEYS[i];
+      const avail = runningAvailByRank ? runningAvailByRank[rk] : 99;
+      const take = Math.min(need, Math.max(0, avail));
+      res[rk] = take;
+      need -= take;
+    }
+    if (need > 0) {
+      const fallbackRank = win.highestRankIdx >= 0 ? RANK_KEYS[win.highestRankIdx] : 'pfc';
+      res[fallbackRank] += need;
+    }
+    return res;
+  }
+
   function computeBalances() {
     const cycles = getPerformanceCycles();
     const passDays = Math.max(1, Number(state.perfDays) || 4);
@@ -2439,8 +2616,50 @@
     const perfFutureCount = Math.max(0, perfTotalServiceCount - perfEarnedCount);
     const perfRemainTotalCount = Math.max(0, perfTotalServiceCount - perfUsedCount);
 
-    const annualUsed = state.trips.reduce((sum, t) => sum + (Number(t.annualDays) || 0), 0);
-    const annualAvail = Math.max(0, (Number(state.annualTotal) || 28) - annualUsed);
+    // Rank-by-rank Annual Leave Calculation
+    const quotas = {
+      pvt: Math.max(0, Number(state.annualQuotas.pvt) || 0),
+      pfc: Math.max(0, Number(state.annualQuotas.pfc) || 0),
+      cpl: Math.max(0, Number(state.annualQuotas.cpl) || 0),
+      sgt: Math.max(0, Number(state.annualQuotas.sgt) || 0)
+    };
+    const annualTotalAll = RANK_KEYS.reduce((s, k) => s + quotas[k], 0);
+
+    const usedByRank = { pvt: 0, pfc: 0, cpl: 0, sgt: 0 };
+    const sortedTripsAsc = [...state.trips].sort((a, b) => a.startDate.localeCompare(b.startDate));
+    for (const t of sortedTripsAsc) {
+      const runningAvail = {
+        pvt: Math.max(0, quotas.pvt - usedByRank.pvt),
+        pfc: Math.max(0, quotas.pfc - usedByRank.pfc),
+        cpl: Math.max(0, quotas.cpl - usedByRank.cpl),
+        sgt: Math.max(0, quotas.sgt - usedByRank.sgt)
+      };
+      const brk = getTripAnnualBreakdown(t, runningAvail);
+      for (const rk of RANK_KEYS) {
+        usedByRank[rk] += brk[rk];
+      }
+    }
+
+    const availByRank = {
+      pvt: Math.max(0, quotas.pvt - usedByRank.pvt),
+      pfc: Math.max(0, quotas.pfc - usedByRank.pfc),
+      cpl: Math.max(0, quotas.cpl - usedByRank.cpl),
+      sgt: Math.max(0, quotas.sgt - usedByRank.sgt)
+    };
+
+    const annualUsed = RANK_KEYS.reduce((s, k) => s + usedByRank[k], 0);
+    const annualAvailAll = Math.max(0, annualTotalAll - annualUsed);
+
+    // Annual leave unlocked up to current reference date (refDate)
+    const refRankInfo = getRank(state.refDate, state.enlistDate);
+    const refRankIdx = refRankInfo.key === 'post' ? 3 : RANK_KEYS.indexOf(refRankInfo.key);
+    let annualUnlockedNow = 0;
+    let annualAvailNow = 0;
+    for (let i = 0; i <= refRankIdx; i++) {
+      const rk = RANK_KEYS[i];
+      annualUnlockedNow += quotas[rk];
+      annualAvailNow += availByRank[rk];
+    }
 
     const consolTotal = state.consolLeaves.reduce((sum, c) => sum + (Number(c.days) || 0), 0);
     const consolUsed = state.trips.reduce((sum, t) => sum + (Number(t.consolDays) || 0), 0);
@@ -2454,11 +2673,10 @@
       }))
       .sort((a, b) => a.expiresAt.localeCompare(b.expiresAt));
 
-    const sortedTrips = [...state.trips].sort((a, b) => a.startDate.localeCompare(b.startDate));
     let rewardTotalRaw = sortedRewards.reduce((s, r) => s + r.remaining, 0);
     let rewardUsedTotal = 0;
 
-    for (const trip of sortedTrips) {
+    for (const trip of sortedTripsAsc) {
       let need = Number(trip.rewardDays) || 0;
       rewardUsedTotal += need;
       for (const r of sortedRewards) {
@@ -2481,8 +2699,8 @@
       }
     }
 
-    const totalAvailNow = (perfAvailCount * passDays) + annualAvail + consolAvail + rewardAvailValid;
-    const totalFutureAll = (perfRemainTotalCount * passDays) + annualAvail + consolAvail + rewardAvailValid;
+    const totalAvailNow = (perfAvailCount * passDays) + annualAvailNow + consolAvail + rewardAvailValid;
+    const totalFutureAll = (perfRemainTotalCount * passDays) + annualAvailAll + consolAvail + rewardAvailValid;
 
     return {
       cycles,
@@ -2495,8 +2713,16 @@
       perfAvailCount,
       perfFutureCount,
       perfRemainTotalCount,
+      annualQuotas: quotas,
+      annualUsedByRank: usedByRank,
+      annualAvailByRank: availByRank,
+      annualTotalAll,
       annualUsed,
-      annualAvail,
+      annualAvailAll,
+      annualUnlockedNow,
+      annualAvailNow,
+      refRankKey: refRankInfo.key,
+      refRankIdx,
       consolTotal,
       consolUsed,
       consolAvail,
@@ -2508,6 +2734,75 @@
       totalAvailNow,
       totalFutureAll
     };
+  }
+
+  // ==================== CROSS-RANK ANNUAL ALLOCATION CONSTRAINT ENGINE ====================
+  /**
+   * Ensures `alloc.annualByRank` never violates:
+   * 1) Each rank's remaining quota `bal.annualAvailByRank[rk]`
+   * 2) Unreachable future ranks during `[tripStart, tripEnd]` must be 0
+   * 3) Hall's suffix-sum condition: for every rank k, sum_{r >= k} annualByRank[r] <= sum_{r >= k} daysByRank[r]
+   *    (prevents spending higher-rank leave on days before promotion!)
+   */
+  function sanitizeRankAlloc(bal, win) {
+    if (!alloc.annualByRank || typeof alloc.annualByRank !== 'object') {
+      alloc.annualByRank = { pvt: 0, pfc: 0, cpl: 0, sgt: 0 };
+    }
+
+    // Clamp each rank to [0, avail] and zero out ranks not yet reached in the trip window
+    for (let i = 0; i < RANK_KEYS.length; i++) {
+      const rk = RANK_KEYS[i];
+      if (i > win.highestRankIdx) {
+        alloc.annualByRank[rk] = 0;
+      } else {
+        const maxPool = bal.annualAvailByRank[rk] || 0;
+        alloc.annualByRank[rk] = Math.max(0, Math.min(maxPool, Number(alloc.annualByRank[rk]) || 0));
+      }
+    }
+
+    // Enforce suffix-sum cap from highest rank down to pvt
+    let suffixAllocated = 0;
+    let suffixTripDays = 0;
+    for (let i = RANK_KEYS.length - 1; i >= 0; i--) {
+      const rk = RANK_KEYS[i];
+      suffixTripDays += win.daysByRank[rk] || 0;
+      const maxAllowedHere = Math.max(0, suffixTripDays - suffixAllocated);
+      if (alloc.annualByRank[rk] > maxAllowedHere) {
+        alloc.annualByRank[rk] = maxAllowedHere;
+      }
+      suffixAllocated += alloc.annualByRank[rk];
+    }
+  }
+
+  function getMaxAddableForRank(rk, bal, win) {
+    const idx = RANK_KEYS.indexOf(rk);
+    if (idx < 0 || idx > win.highestRankIdx) return 0;
+
+    const currentVal = alloc.annualByRank[rk] || 0;
+    const poolCap = Math.max(0, (bal.annualAvailByRank[rk] || 0) - currentVal);
+    if (poolCap <= 0) return 0;
+
+    // Check every suffix k <= idx: sum_{r >= k} u_r + delta <= sum_{r >= k} D_r
+    let tightestWindowRoom = poolCap;
+    for (let k = 0; k <= idx; k++) {
+      let suffixDays = 0;
+      let suffixUsed = 0;
+      for (let r = k; r < RANK_KEYS.length; r++) {
+        const key = RANK_KEYS[r];
+        suffixDays += win.daysByRank[key] || 0;
+        suffixUsed += alloc.annualByRank[key] || 0;
+      }
+      const room = Math.max(0, suffixDays - suffixUsed);
+      if (room < tightestWindowRoom) {
+        tightestWindowRoom = room;
+      }
+    }
+    return tightestWindowRoom;
+  }
+
+  function getTotalAllocAnnualDays() {
+    if (!alloc.annualByRank) return 0;
+    return RANK_KEYS.reduce((s, k) => s + (Number(alloc.annualByRank[k]) || 0), 0);
   }
 
   // ==================== TMO EVALUATION (3 RULES) ====================
@@ -2645,8 +2940,12 @@
     document.getElementById('stat-perf-remain-total').textContent = `${bal.perfRemainTotalCount}회`;
     document.getElementById('stat-perf-future-desc').textContent = `향후 발생 예정 ${bal.perfFutureCount}회 포함`;
 
-    document.getElementById('stat-annual-avail').textContent = `${bal.annualAvail}일`;
-    document.getElementById('stat-annual-desc').textContent = `총 ${state.annualTotal}일 중 ${bal.annualUsed}일 사용`;
+    // Annual Leave (Today's unlocked rank pool vs overall service pool)
+    document.getElementById('stat-annual-avail').textContent = `${bal.annualAvailNow}일`;
+    const curRankDesc = bal.refRankIdx >= 0
+      ? `현재 ${rankInfo.rank}까지 가능 · 전체 ${bal.annualTotalAll}일 중 ${bal.annualUsed}일 사용`
+      : `입대 전 · 전체 ${bal.annualTotalAll}일`;
+    document.getElementById('stat-annual-desc').textContent = curRankDesc;
 
     document.getElementById('stat-consol-avail').textContent = `${bal.consolAvail}일`;
     document.getElementById('stat-consol-desc').textContent = `등록 ${bal.consolTotal}일 중 ${bal.consolUsed}일 사용`;
@@ -2657,7 +2956,46 @@
       : `총 ${bal.rewardTotalRaw}일 중 ${bal.rewardUsedTotal}일 사용`;
 
     document.getElementById('stat-total-avail').textContent = `${bal.totalAvailNow}일`;
-    document.getElementById('stat-total-future').textContent = `미래 성과제 포함 총 ${bal.totalFutureAll}일`;
+    document.getElementById('stat-total-future').textContent = `미도래 계급·성과제 포함 ${bal.totalFutureAll}일`;
+
+    // Rank-by-rank Annual Leave Cards
+    document.getElementById('dash-annual-total-badge').textContent =
+      `전체 ${bal.annualTotalAll}일 · 사용 ${bal.annualUsed}일 · 잔여 ${bal.annualAvailAll}일`;
+
+    const sched = getRankSchedule(state.enlistDate, state.dischargeDate);
+    const rankGrid = document.getElementById('dash-rank-annual-grid');
+    rankGrid.innerHTML = RANK_KEYS.map((rk, idx) => {
+      const q = bal.annualQuotas[rk];
+      const u = bal.annualUsedByRank[rk];
+      const a = bal.annualAvailByRank[rk];
+      const isCurrent = bal.refRankKey === rk;
+      const isUnlocked = idx <= bal.refRankIdx;
+      const startStr = sched.ranges[rk].start.replace(/-/g, '.');
+
+      let statusBadge = '';
+      if (isCurrent) {
+        statusBadge = '<span class="badge b-blue">현재 계급</span>';
+      } else if (isUnlocked) {
+        statusBadge = '<span class="badge b-emerald">이월·사용가능</span>';
+      } else {
+        statusBadge = `<span class="badge b-slate">${startStr.slice(2)} 진급</span>`;
+      }
+
+      const cardClass = isCurrent ? 'stat-card rank-current' : (!isUnlocked ? 'stat-card rank-locked' : 'stat-card');
+      const valColor = isCurrent ? 'var(--primary)' : (!isUnlocked ? 'var(--text-muted)' : 'var(--text)');
+      const mainText = isUnlocked ? `사용 가능 ${a}일` : `진급 후 ${a}일`;
+
+      return `
+        <div class="${cardClass}">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:0.25rem; flex-wrap:wrap;">
+            <span class="stat-label" style="font-weight:800; color:${isCurrent ? 'var(--primary-dark)' : 'var(--text)'};">${RANK_LABELS[rk]} 연가</span>
+            ${statusBadge}
+          </div>
+          <span class="stat-val" style="color:${valColor}; font-size:clamp(1.1rem, 2.6vw, 1.35rem);">${mainText}</span>
+          <span class="stat-desc">부여 <strong>${q}일</strong> · 사용 <strong style="color:${u > 0 ? 'var(--rose)' : 'inherit'};">${u}일</strong></span>
+        </div>
+      `;
+    }).join('');
 
     const rewardBox = document.getElementById('dash-reward-alerts');
     const activeRewards = bal.rewardBreakdown.filter(r => r.remaining > 0);
@@ -2724,7 +3062,6 @@
     document.getElementById('alloc-perf-hint').textContent = `1회 = ${bal.passDays}일 · 오늘 기준 사용 가능 ${bal.perfAvailCount}회 (사용 ${bal.perfUsedCount}회 제외)`;
     document.getElementById('alloc-reward-hint').textContent = `유효 잔여 ${bal.rewardAvailValid}일`;
     document.getElementById('alloc-consol-hint').textContent = `잔여 ${bal.consolAvail}일`;
-    document.getElementById('alloc-annual-hint').textContent = `잔여 ${bal.annualAvail}일`;
 
     updateTripPreview();
 
@@ -2755,6 +3092,103 @@
     }
   }
 
+  function renderRankAnnualSteppers(bal, win) {
+    const container = document.getElementById('dynamic-rank-annual-steppers');
+    const spanBox = document.getElementById('trip-rank-span-box');
+
+    // Show cross-rank banner if trip spans 2 or more ranks
+    if (win.activeRankKeys.length >= 2) {
+      const breakdownParts = win.activeRankKeys.map(rk => {
+        const span = win.dateSpanByRank[rk];
+        const rangeLabel = span.start === span.end ? span.start.slice(5) : `${span.start.slice(5)}~${span.end.slice(5)}`;
+        return `<strong>${RANK_LABELS[rk]} ${win.daysByRank[rk]}일</strong>(${rangeLabel})`;
+      });
+      spanBox.style.display = 'block';
+      spanBox.innerHTML = `<strong>계급 전환 기간 감지:</strong> ${breakdownParts.join(' → ')}<br>진급일 이전 날짜에는 상위 계급 연가를 당겨 쓸 수 없도록 자동 제한됩니다.`;
+    } else {
+      spanBox.style.display = 'none';
+    }
+
+    if (win.highestRankIdx < 0) {
+      container.innerHTML = `
+        <div class="stepper-row">
+          <div class="stepper-info">
+            <span style="font-weight:700; font-size:0.8125rem; color:var(--text-muted);">정기휴가 (연가)</span>
+            <span style="font-size:0.72rem; color:var(--text-muted);">복무 기간 외 날짜이므로 연가를 사용할 수 없습니다.</span>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    // Determine which ranks' annual leave can be displayed for this trip period:
+    // - Ranks present during the trip window (daysByRank[rk] > 0), OR
+    // - Earlier ranks up to highestRankIdx that still have carried-over available days (avail > 0) or allocated > 0
+    // - Always show the trip's highest reached rank (unless it's 'pvt' with 0 quota and 0 days in higher ranks)
+    const visibleRanks = [];
+    for (let i = 0; i <= win.highestRankIdx; i++) {
+      const rk = RANK_KEYS[i];
+      const inTrip = win.daysByRank[rk] > 0;
+      const hasCarryOver = i < win.highestRankIdx && ((bal.annualAvailByRank[rk] || 0) > 0 || (alloc.annualByRank[rk] || 0) > 0);
+      if (inTrip || hasCarryOver) {
+        visibleRanks.push(rk);
+      }
+    }
+
+    // If only 'pvt' is visible and its quota is 0 (standard ROKAF), show clear informational row
+    if (visibleRanks.length === 1 && visibleRanks[0] === 'pvt' && bal.annualQuotas.pvt === 0 && (alloc.annualByRank.pvt || 0) === 0) {
+      const sched = getRankSchedule(state.enlistDate, state.dischargeDate);
+      container.innerHTML = `
+        <div class="stepper-row">
+          <div class="stepper-info">
+            <span style="font-weight:700; font-size:0.8125rem; color:var(--primary);">정기휴가 (연가) — 이병 기간 부여 0일</span>
+            <span style="font-size:0.72rem; color:var(--text-muted);">일병 진급일(${sched.milestones.pfcDate}) 이후 일병 연가(${bal.annualQuotas.pfc}일)부터 사용 가능합니다.</span>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = visibleRanks.map(rk => {
+      const idx = RANK_KEYS.indexOf(rk);
+      const curVal = alloc.annualByRank[rk] || 0;
+      const poolAvail = bal.annualAvailByRank[rk] || 0;
+      const addable = getMaxAddableForRank(rk, bal, win);
+      const maxForTrip = curVal + addable;
+      const tripDaysHere = win.daysByRank[rk] || 0;
+
+      let subHint = '';
+      if (tripDaysHere > 0 && idx === win.highestRankIdx && win.activeRankKeys.length >= 2) {
+        subHint = `${RANK_LABELS[rk]} 복무 ${tripDaysHere}일 구간 내 최대 ${maxForTrip}일 · 잔여 ${poolAvail}일 (1일 포함 시 TMO 미발행)`;
+      } else if (tripDaysHere > 0) {
+        subHint = `${RANK_LABELS[rk]} 잔여 ${poolAvail}일 · 이번 출타 최대 ${maxForTrip}일 가능 (1일 포함 시 TMO 미발행)`;
+      } else {
+        subHint = `이전 계급 이월 잔여 ${poolAvail}일 · 이번 출타 최대 ${maxForTrip}일 가능`;
+      }
+
+      const titleBadge = (idx < win.highestRankIdx && tripDaysHere === 0)
+        ? `<span class="badge b-blue">이월 연가</span>`
+        : `<span class="badge b-blue">${RANK_LABELS[rk]}</span>`;
+
+      return `
+        <div class="stepper-row annual-rank-row">
+          <div class="stepper-info">
+            <span style="font-weight:700; font-size:0.8125rem; color:var(--primary); display:flex; align-items:center; gap:0.35rem; flex-wrap:wrap;">
+              <span>${RANK_LABELS[rk]} 연가</span>
+              ${titleBadge}
+            </span>
+            <span style="font-size:0.72rem; color:var(--text-muted);">${subHint}</span>
+          </div>
+          <div class="stepper-controls">
+            <button type="button" class="step-btn" onclick="adjustRankAnnual('${rk}', -1)">−</button>
+            <span class="step-val">${curVal}일</span>
+            <button type="button" class="step-btn" onclick="adjustRankAnnual('${rk}', 1)">+</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
   window.onTripDateChange = function() {
     const startVal = document.getElementById('trip-start').value;
     const endEl = document.getElementById('trip-end');
@@ -2781,11 +3215,36 @@
       showToast(`위로휴가 잔여는 ${bal.consolAvail}일입니다.`);
       return;
     }
-    if (key === 'annualDays' && next > bal.annualAvail) {
-      showToast(`정기휴가(연가) 잔여는 ${bal.annualAvail}일입니다.`);
+    alloc[key] = next;
+    updateTripPreview();
+  };
+
+  window.adjustRankAnnual = function(rk, delta) {
+    const bal = computeBalances();
+    const startVal = document.getElementById('trip-start').value;
+    const endVal = document.getElementById('trip-end').value;
+    const win = analyzeTripRankWindow(startVal, endVal);
+    sanitizeRankAlloc(bal, win);
+
+    if (delta < 0) {
+      alloc.annualByRank[rk] = Math.max(0, (alloc.annualByRank[rk] || 0) + delta);
+      updateTripPreview();
       return;
     }
-    alloc[key] = next;
+
+    const addable = getMaxAddableForRank(rk, bal, win);
+    if (addable <= 0) {
+      const poolAvail = bal.annualAvailByRank[rk] || 0;
+      const curVal = alloc.annualByRank[rk] || 0;
+      if (curVal >= poolAvail) {
+        showToast(`${RANK_LABELS[rk]} 연가 잔여(${poolAvail}일)를 모두 배정했습니다.`);
+      } else {
+        showToast(`진급 전 날짜에는 ${RANK_LABELS[rk]} 연가를 당겨 쓸 수 없습니다.`);
+      }
+      return;
+    }
+
+    alloc.annualByRank[rk] = (alloc.annualByRank[rk] || 0) + 1;
     updateTripPreview();
   };
 
@@ -2796,6 +3255,7 @@
 
     const totalDays = Math.max(1, diffDays(startVal, endVal) + 1);
     const bal = computeBalances();
+    const win = analyzeTripRankWindow(startVal, endVal);
     let rem = totalDays;
 
     const maxPerfByDays = Math.floor(rem / bal.passDays);
@@ -2811,16 +3271,22 @@
     alloc.consolDays = takeConsol;
     rem -= takeConsol;
 
-    const takeAnnual = Math.min(rem, bal.annualAvail);
-    alloc.annualDays = takeAnnual;
-    rem -= takeAnnual;
+    // Allocate annual leave respecting rank boundaries (earliest eligible rank first)
+    alloc.annualByRank = { pvt: 0, pfc: 0, cpl: 0, sgt: 0 };
+    for (let i = 0; i <= win.highestRankIdx && rem > 0; i++) {
+      const rk = RANK_KEYS[i];
+      const maxHere = getMaxAddableForRank(rk, bal, win);
+      const take = Math.min(rem, maxHere);
+      alloc.annualByRank[rk] = take;
+      rem -= take;
+    }
 
     alloc.specialDays = 0;
     updateTripPreview();
     if (rem > 0) {
-      showToast(`오늘 기준 잔여 휴가 부족으로 ${rem}일이 미배정되었습니다.`);
+      showToast(`해당 계급 기준 가용 휴가 부족으로 ${rem}일이 미배정되었습니다.`);
     } else {
-      showToast('오늘 기준 가용 휴가와 후급증 규정에 맞춰 자동 배분되었습니다.');
+      showToast('출타 기간 계급과 가용 휴가에 맞춰 자동 배분되었습니다.');
     }
   };
 
@@ -2829,15 +3295,20 @@
     const startVal = document.getElementById('trip-start').value;
     const endVal = document.getElementById('trip-end').value;
     const totalDays = (startVal && endVal) ? Math.max(1, diffDays(startVal, endVal) + 1) : 1;
+    const win = analyzeTripRankWindow(startVal, endVal);
+
+    sanitizeRankAlloc(bal, win);
+    renderRankAnnualSteppers(bal, win);
 
     const perfDays = alloc.perfCount * bal.passDays;
+    const totalAnnual = getTotalAllocAnnualDays();
+
     document.getElementById('alloc-perf-val').textContent = `${alloc.perfCount}회 (${perfDays}일)`;
     document.getElementById('alloc-reward-val').textContent = `${alloc.rewardDays}일`;
     document.getElementById('alloc-consol-val').textContent = `${alloc.consolDays}일`;
-    document.getElementById('alloc-annual-val').textContent = `${alloc.annualDays}일`;
     document.getElementById('alloc-special-val').textContent = `${alloc.specialDays}일`;
 
-    const assigned = perfDays + alloc.rewardDays + alloc.consolDays + alloc.annualDays + alloc.specialDays;
+    const assigned = perfDays + alloc.rewardDays + alloc.consolDays + totalAnnual + alloc.specialDays;
     const diff = totalDays - assigned;
 
     const balBox = document.getElementById('alloc-balance-box');
@@ -2848,7 +3319,8 @@
         perfDays,
         rewardDays: alloc.rewardDays,
         consolDays: alloc.consolDays,
-        annualDays: alloc.annualDays,
+        annualDays: totalAnnual,
+        annualByRank: alloc.annualByRank,
         specialDays: alloc.specialDays
       })})`;
     } else if (diff > 0) {
@@ -2864,7 +3336,7 @@
       perfCount: alloc.perfCount,
       rewardDays: alloc.rewardDays,
       consolDays: alloc.consolDays,
-      annualDays: alloc.annualDays,
+      annualDays: totalAnnual,
       specialDays: alloc.specialDays,
       distance
     });
@@ -2886,9 +3358,13 @@
     }
 
     const bal = computeBalances();
+    const win = analyzeTripRankWindow(startDate, endDate);
+    sanitizeRankAlloc(bal, win);
+
     const totalDays = diffDays(startDate, endDate) + 1;
     const perfDays = alloc.perfCount * bal.passDays;
-    const assigned = perfDays + alloc.rewardDays + alloc.consolDays + alloc.annualDays + alloc.specialDays;
+    const totalAnnual = getTotalAllocAnnualDays();
+    const assigned = perfDays + alloc.rewardDays + alloc.consolDays + totalAnnual + alloc.specialDays;
 
     if (assigned !== totalDays) {
       showToast(`배분 일수(${assigned}일)와 출타 일수(${totalDays}일)를 일치시켜 주세요.`);
@@ -2911,16 +3387,23 @@
       perfDays,
       rewardDays: alloc.rewardDays,
       consolDays: alloc.consolDays,
-      annualDays: alloc.annualDays,
+      annualDays: totalAnnual,
+      annualByRank: { ...alloc.annualByRank },
       specialDays: alloc.specialDays,
       distance
     });
 
-    alloc = { perfCount: 0, rewardDays: 0, consolDays: 0, annualDays: 0, specialDays: 0 };
+    alloc = {
+      perfCount: 0,
+      rewardDays: 0,
+      consolDays: 0,
+      annualByRank: { pvt: 0, pfc: 0, cpl: 0, sgt: 0 },
+      specialDays: 0
+    };
     document.getElementById('trip-title').value = '';
     persistState(true);
     renderAll();
-    showToast('출타 일정이 등록되었습니다! (사용된 성과제는 잔여 개수에서 제외됨)');
+    showToast('출타 일정이 등록되었습니다! (계급별 잔여 휴가에 즉시 반영됨)');
   };
 
   window.deleteTrip = function(id) {
@@ -3097,6 +3580,37 @@
     renderAll();
   };
 
+  window.onAnnualPresetChange = function(val) {
+    state.annualPreset = val;
+    if (ANNUAL_PRESETS[val]) {
+      state.annualQuotas = { ...ANNUAL_PRESETS[val] };
+    }
+    state.annualTotal = RANK_KEYS.reduce((s, k) => s + (Number(state.annualQuotas[k]) || 0), 0);
+    syncInputsFromState();
+    persistState(true);
+    renderAll();
+  };
+
+  window.onRankQuotaInputChange = function() {
+    state.annualQuotas = {
+      pvt: Math.max(0, Number(document.getElementById('quota-pvt').value) || 0),
+      pfc: Math.max(0, Number(document.getElementById('quota-pfc').value) || 0),
+      cpl: Math.max(0, Number(document.getElementById('quota-cpl').value) || 0),
+      sgt: Math.max(0, Number(document.getElementById('quota-sgt').value) || 0)
+    };
+    state.annualTotal = RANK_KEYS.reduce((s, k) => s + state.annualQuotas[k], 0);
+
+    // Match preset if identical, else set to custom
+    const matched = Object.keys(ANNUAL_PRESETS).find(k =>
+      RANK_KEYS.every(rk => ANNUAL_PRESETS[k][rk] === state.annualQuotas[rk])
+    );
+    state.annualPreset = matched || 'custom';
+    document.getElementById('set-annual-preset').value = state.annualPreset;
+
+    persistState(true);
+    renderAll();
+  };
+
   window.onEnlistDateChange = function(newEnlist) {
     if (!newEnlist) return;
     state.enlistDate = newEnlist;
@@ -3104,13 +3618,12 @@
     syncInputsFromState();
     persistState(true);
     renderAll();
-    showToast(`입대일(${newEnlist}) 기준 전역일(${state.dischargeDate}) 및 복무율이 반영되었습니다.`);
+    showToast(`입대일(${newEnlist}) 기준 전역일(${state.dischargeDate}) 및 진급 일정이 반영되었습니다.`);
   };
 
   window.saveBaseSettings = function() {
     state.enlistDate = document.getElementById('set-enlist').value || state.enlistDate;
     state.dischargeDate = document.getElementById('set-discharge').value || state.dischargeDate;
-    state.annualTotal = Number(document.getElementById('set-annual-total').value) || 28;
     state.perfStartDate = document.getElementById('perf-start-date').value || state.perfStartDate;
     state.perfWeeks = Math.max(1, Number(document.getElementById('perf-weeks').value) || 8);
     state.perfDays = Math.max(1, Number(document.getElementById('perf-days').value) || 4);
@@ -3131,9 +3644,24 @@
     pushEv(state.dischargeDate, { type: 'milestone', color: 'b-emerald', label: '전역일' });
 
     const { milestones } = getRank(state.refDate, state.enlistDate);
-    pushEv(milestones.pfcDate, { type: 'milestone', color: 'b-emerald', label: '일병 진급' });
-    pushEv(milestones.cplDate, { type: 'milestone', color: 'b-emerald', label: '상병 진급' });
-    pushEv(milestones.sgtDate, { type: 'milestone', color: 'b-emerald', label: '병장 진급' });
+    pushEv(milestones.pfcDate, {
+      type: 'milestone',
+      color: 'b-emerald',
+      label: '일병 진급',
+      detail: `일병 연가 ${state.annualQuotas.pfc}일 부여`
+    });
+    pushEv(milestones.cplDate, {
+      type: 'milestone',
+      color: 'b-emerald',
+      label: '상병 진급',
+      detail: `상병 연가 ${state.annualQuotas.cpl}일 추가 부여`
+    });
+    pushEv(milestones.sgtDate, {
+      type: 'milestone',
+      color: 'b-emerald',
+      label: '병장 진급',
+      detail: `병장 연가 ${state.annualQuotas.sgt}일 추가 부여`
+    });
 
     if (state.perfStartDate) {
       pushEv(state.perfStartDate, {
@@ -3328,7 +3856,12 @@
     document.getElementById('ref-date-input').value = state.refDate;
     document.getElementById('set-enlist').value = state.enlistDate;
     document.getElementById('set-discharge').value = state.dischargeDate;
-    document.getElementById('set-annual-total').value = String(state.annualTotal);
+    document.getElementById('set-annual-preset').value = state.annualPreset || '28';
+    document.getElementById('quota-pvt').value = state.annualQuotas.pvt;
+    document.getElementById('quota-pfc').value = state.annualQuotas.pfc;
+    document.getElementById('quota-cpl').value = state.annualQuotas.cpl;
+    document.getElementById('quota-sgt').value = state.annualQuotas.sgt;
+
     document.getElementById('perf-preset').value = state.perfPreset;
     document.getElementById('perf-start-date').value = state.perfStartDate;
     document.getElementById('perf-weeks').value = state.perfWeeks;
@@ -3350,7 +3883,20 @@
     if (t.rewardDays > 0) parts.push(`포상 ${t.rewardDays}일`);
     if (t.consolDays > 0) parts.push(`위로 ${t.consolDays}일`);
     if (t.specialDays > 0) parts.push(`청원 ${t.specialDays}일`);
-    if (t.annualDays > 0) parts.push(`연가 ${t.annualDays}일`);
+    if (t.annualDays > 0) {
+      if (t.annualByRank && typeof t.annualByRank === 'object') {
+        const rankParts = RANK_KEYS
+          .filter(rk => (Number(t.annualByRank[rk]) || 0) > 0)
+          .map(rk => `${RANK_LABELS[rk]} ${t.annualByRank[rk]}일`);
+        if (rankParts.length > 0) {
+          parts.push(`연가 ${t.annualDays}일(${rankParts.join('·')})`);
+        } else {
+          parts.push(`연가 ${t.annualDays}일`);
+        }
+      } else {
+        parts.push(`연가 ${t.annualDays}일`);
+      }
+    }
     return parts.join(' + ') || '미배정';
   }
 
