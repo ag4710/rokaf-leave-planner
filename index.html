@@ -54,6 +54,7 @@
     width: 100%;
     max-width: 100%;
     overflow-x: hidden;
+    overflow-x: clip;
   }
 
   body {
@@ -62,7 +63,9 @@
     width: 100%;
     max-width: 100%;
     min-height: 100vh;
+    min-height: 100dvh;
     overflow-x: hidden;
+    overflow-x: clip;
     background: var(--bg);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
@@ -119,13 +122,16 @@
     color: inherit;
   }
 
-  /* App Shell (Mobile-First) */
+  /* App Shell (Mobile-First, Stretches Both Columns Equally) */
   .app-shell {
     display: flex;
+    align-items: stretch;
     width: 100%;
     max-width: 100%;
     min-height: 100vh;
+    min-height: 100dvh;
     overflow-x: hidden;
+    overflow-x: clip;
     padding-top: var(--safe-top);
     padding-left: var(--safe-left);
     padding-right: var(--safe-right);
@@ -137,6 +143,7 @@
 
   .main-wrap {
     flex: 1 1 auto;
+    align-self: stretch;
     width: 100%;
     max-width: 100%;
     min-width: 0;
@@ -1095,21 +1102,31 @@
     }
   }
 
-  /* ==================== BREAKPOINT 2: DESKTOP (>= 1024px) ==================== */
+  /* ==================== BREAKPOINT 2: IPAD LANDSCAPE & DESKTOP (>= 1024px) ==================== */
   @media (min-width: 1024px) {
     .sidebar {
       display: flex;
       flex-direction: column;
+      align-self: stretch;
       width: 15.5rem;
       flex-shrink: 0;
       background: var(--surface);
       border-right: 0.0625rem solid var(--border);
-      padding: 1.25rem 0.875rem calc(1.25rem + var(--safe-bottom));
+      min-height: calc(100vh - var(--safe-top));
+      min-height: calc(100dvh - var(--safe-top));
+      height: auto;
+      z-index: 20;
+    }
+
+    .sidebar-inner {
       position: sticky;
       top: var(--safe-top);
-      height: calc(100vh - var(--safe-top));
-      overflow-y: auto;
-      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      min-height: calc(100vh - var(--safe-top));
+      min-height: calc(100dvh - var(--safe-top));
+      padding: 1.25rem 0.875rem calc(1.25rem + var(--safe-bottom));
     }
 
     .brand {
@@ -1150,7 +1167,7 @@
       display: flex;
       flex-direction: column;
       gap: 0.25rem;
-      flex: 1;
+      flex: 1 1 auto;
     }
 
     .nav-btn {
@@ -1222,54 +1239,56 @@
 <body>
 
 <div class="app-shell">
-  <!-- Desktop Sidebar (>= 1024px) -->
+  <!-- iPad Landscape & Desktop Sidebar (>= 1024px) -->
   <aside class="sidebar">
-    <div class="brand">
-      <div class="brand-icon">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
-        </svg>
+    <div class="sidebar-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
+          </svg>
+        </div>
+        <div style="min-width:0;">
+          <div class="brand-title">공군 휴가 워크스페이스</div>
+          <div class="brand-sub">계급별 연가 · 오늘 자동 동기화</div>
+        </div>
       </div>
-      <div style="min-width:0;">
-        <div class="brand-title">공군 휴가 워크스페이스</div>
-        <div class="brand-sub">계급별 연가 · 오늘 자동 동기화</div>
-      </div>
-    </div>
 
-    <nav class="nav-list">
-      <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
-        종합 대시보드
-      </button>
-      <button class="nav-btn" data-tab="planner" onclick="switchTab('planner')">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-        출타 계획 &amp; TMO 판정
-      </button>
-      <button class="nav-btn" data-tab="leaves" onclick="switchTab('leaves')">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
-        포상·위로·성과제 관리
-      </button>
-      <button class="nav-btn" data-tab="calendar" onclick="switchTab('calendar')">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-        월별 복무 캘린더
-      </button>
-      <button class="nav-btn" data-tab="sync" onclick="switchTab('sync')">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        데이터 연동 &amp; 사용법
-      </button>
-    </nav>
+      <nav class="nav-list">
+        <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          종합 대시보드
+        </button>
+        <button class="nav-btn" data-tab="planner" onclick="switchTab('planner')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          출타 계획 &amp; TMO 판정
+        </button>
+        <button class="nav-btn" data-tab="leaves" onclick="switchTab('leaves')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+          포상·위로·성과제 관리
+        </button>
+        <button class="nav-btn" data-tab="calendar" onclick="switchTab('calendar')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          월별 복무 캘린더
+        </button>
+        <button class="nav-btn" data-tab="sync" onclick="switchTab('sync')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          데이터 연동 &amp; 사용법
+        </button>
+      </nav>
 
-    <div class="sidebar-export-box">
-      <div class="sidebar-export-title">
-        <span>원클릭 파일 백업</span>
-        <span id="sidebar-env-tag" class="badge b-blue">오프라인</span>
-      </div>
-      <button class="btn btn-primary btn-sm btn-full" onclick="exportHtmlSnapshot()">
-        HTML 파일로 저장 (데이터 포함)
-      </button>
-      <div class="sidebar-export-pair">
-        <button class="btn btn-outline btn-sm" onclick="exportJsonFile()">JSON 저장</button>
-        <button class="btn btn-outline btn-sm" onclick="triggerImportFile()">불러오기</button>
+      <div class="sidebar-export-box">
+        <div class="sidebar-export-title">
+          <span>원클릭 파일 백업</span>
+          <span id="sidebar-env-tag" class="badge b-blue">오프라인</span>
+        </div>
+        <button class="btn btn-primary btn-sm btn-full" onclick="exportHtmlSnapshot()">
+          HTML 파일로 저장 (데이터 포함)
+        </button>
+        <div class="sidebar-export-pair">
+          <button class="btn btn-outline btn-sm" onclick="exportJsonFile()">JSON 저장</button>
+          <button class="btn btn-outline btn-sm" onclick="triggerImportFile()">불러오기</button>
+        </div>
       </div>
     </div>
   </aside>
@@ -1475,7 +1494,7 @@
               <span style="font-weight:800; font-size:1rem; color:var(--primary);" id="trip-total-label">3박 4일 (총 4일)</span>
             </div>
 
-            <!-- Cross-Rank Info Banner (Rendered dynamically when trip crosses promotion date) -->
+            <!-- Cross-Rank Info Banner -->
             <div id="trip-rank-span-box" class="alert alert-info" style="display:none; margin-bottom:0.75rem;"></div>
 
             <!-- Allocation Steppers -->
@@ -2581,7 +2600,6 @@
       };
     }
 
-    // Legacy trip migration fallback
     let need = Math.max(0, Number(trip.annualDays) || 0);
     const res = { pvt: 0, pfc: 0, cpl: 0, sgt: 0 };
     if (need === 0) return res;
@@ -2616,7 +2634,6 @@
     const perfFutureCount = Math.max(0, perfTotalServiceCount - perfEarnedCount);
     const perfRemainTotalCount = Math.max(0, perfTotalServiceCount - perfUsedCount);
 
-    // Rank-by-rank Annual Leave Calculation
     const quotas = {
       pvt: Math.max(0, Number(state.annualQuotas.pvt) || 0),
       pfc: Math.max(0, Number(state.annualQuotas.pfc) || 0),
@@ -2650,7 +2667,6 @@
     const annualUsed = RANK_KEYS.reduce((s, k) => s + usedByRank[k], 0);
     const annualAvailAll = Math.max(0, annualTotalAll - annualUsed);
 
-    // Annual leave unlocked up to current reference date (refDate)
     const refRankInfo = getRank(state.refDate, state.enlistDate);
     const refRankIdx = refRankInfo.key === 'post' ? 3 : RANK_KEYS.indexOf(refRankInfo.key);
     let annualUnlockedNow = 0;
@@ -2737,19 +2753,11 @@
   }
 
   // ==================== CROSS-RANK ANNUAL ALLOCATION CONSTRAINT ENGINE ====================
-  /**
-   * Ensures `alloc.annualByRank` never violates:
-   * 1) Each rank's remaining quota `bal.annualAvailByRank[rk]`
-   * 2) Unreachable future ranks during `[tripStart, tripEnd]` must be 0
-   * 3) Hall's suffix-sum condition: for every rank k, sum_{r >= k} annualByRank[r] <= sum_{r >= k} daysByRank[r]
-   *    (prevents spending higher-rank leave on days before promotion!)
-   */
   function sanitizeRankAlloc(bal, win) {
     if (!alloc.annualByRank || typeof alloc.annualByRank !== 'object') {
       alloc.annualByRank = { pvt: 0, pfc: 0, cpl: 0, sgt: 0 };
     }
 
-    // Clamp each rank to [0, avail] and zero out ranks not yet reached in the trip window
     for (let i = 0; i < RANK_KEYS.length; i++) {
       const rk = RANK_KEYS[i];
       if (i > win.highestRankIdx) {
@@ -2760,7 +2768,6 @@
       }
     }
 
-    // Enforce suffix-sum cap from highest rank down to pvt
     let suffixAllocated = 0;
     let suffixTripDays = 0;
     for (let i = RANK_KEYS.length - 1; i >= 0; i--) {
@@ -2782,7 +2789,6 @@
     const poolCap = Math.max(0, (bal.annualAvailByRank[rk] || 0) - currentVal);
     if (poolCap <= 0) return 0;
 
-    // Check every suffix k <= idx: sum_{r >= k} u_r + delta <= sum_{r >= k} D_r
     let tightestWindowRoom = poolCap;
     for (let k = 0; k <= idx; k++) {
       let suffixDays = 0;
@@ -2940,7 +2946,6 @@
     document.getElementById('stat-perf-remain-total').textContent = `${bal.perfRemainTotalCount}회`;
     document.getElementById('stat-perf-future-desc').textContent = `향후 발생 예정 ${bal.perfFutureCount}회 포함`;
 
-    // Annual Leave (Today's unlocked rank pool vs overall service pool)
     document.getElementById('stat-annual-avail').textContent = `${bal.annualAvailNow}일`;
     const curRankDesc = bal.refRankIdx >= 0
       ? `현재 ${rankInfo.rank}까지 가능 · 전체 ${bal.annualTotalAll}일 중 ${bal.annualUsed}일 사용`
@@ -2958,7 +2963,6 @@
     document.getElementById('stat-total-avail').textContent = `${bal.totalAvailNow}일`;
     document.getElementById('stat-total-future').textContent = `미도래 계급·성과제 포함 ${bal.totalFutureAll}일`;
 
-    // Rank-by-rank Annual Leave Cards
     document.getElementById('dash-annual-total-badge').textContent =
       `전체 ${bal.annualTotalAll}일 · 사용 ${bal.annualUsed}일 · 잔여 ${bal.annualAvailAll}일`;
 
@@ -3096,7 +3100,6 @@
     const container = document.getElementById('dynamic-rank-annual-steppers');
     const spanBox = document.getElementById('trip-rank-span-box');
 
-    // Show cross-rank banner if trip spans 2 or more ranks
     if (win.activeRankKeys.length >= 2) {
       const breakdownParts = win.activeRankKeys.map(rk => {
         const span = win.dateSpanByRank[rk];
@@ -3121,10 +3124,6 @@
       return;
     }
 
-    // Determine which ranks' annual leave can be displayed for this trip period:
-    // - Ranks present during the trip window (daysByRank[rk] > 0), OR
-    // - Earlier ranks up to highestRankIdx that still have carried-over available days (avail > 0) or allocated > 0
-    // - Always show the trip's highest reached rank (unless it's 'pvt' with 0 quota and 0 days in higher ranks)
     const visibleRanks = [];
     for (let i = 0; i <= win.highestRankIdx; i++) {
       const rk = RANK_KEYS[i];
@@ -3135,7 +3134,6 @@
       }
     }
 
-    // If only 'pvt' is visible and its quota is 0 (standard ROKAF), show clear informational row
     if (visibleRanks.length === 1 && visibleRanks[0] === 'pvt' && bal.annualQuotas.pvt === 0 && (alloc.annualByRank.pvt || 0) === 0) {
       const sched = getRankSchedule(state.enlistDate, state.dischargeDate);
       container.innerHTML = `
@@ -3271,7 +3269,6 @@
     alloc.consolDays = takeConsol;
     rem -= takeConsol;
 
-    // Allocate annual leave respecting rank boundaries (earliest eligible rank first)
     alloc.annualByRank = { pvt: 0, pfc: 0, cpl: 0, sgt: 0 };
     for (let i = 0; i <= win.highestRankIdx && rem > 0; i++) {
       const rk = RANK_KEYS[i];
@@ -3600,7 +3597,6 @@
     };
     state.annualTotal = RANK_KEYS.reduce((s, k) => s + state.annualQuotas[k], 0);
 
-    // Match preset if identical, else set to custom
     const matched = Object.keys(ANNUAL_PRESETS).find(k =>
       RANK_KEYS.every(rk => ANNUAL_PRESETS[k][rk] === state.annualQuotas[rk])
     );
