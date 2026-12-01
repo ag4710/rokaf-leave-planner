@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="공군 휴가관리">
@@ -32,46 +32,58 @@
     --amber-light: #fffbeb;
     --rose: #e11d48;
     --rose-light: #fff1f2;
-    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-    --shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
-    --radius: 14px;
-    --radius-sm: 10px;
-    --safe-top: env(safe-area-inset-top, 0px);
-    --safe-bottom: env(safe-area-inset-bottom, 0px);
-    --safe-left: env(safe-area-inset-left, 0px);
-    --safe-right: env(safe-area-inset-right, 0px);
+    --shadow-sm: 0 0.0625rem 0.125rem rgba(15, 23, 42, 0.05);
+    --shadow: 0 0.25rem 0.75rem rgba(15, 23, 42, 0.06);
+    --radius: 0.875rem;
+    --radius-sm: 0.625rem;
+    --safe-top: env(safe-area-inset-top, 0rem);
+    --safe-bottom: env(safe-area-inset-bottom, 0rem);
+    --safe-left: env(safe-area-inset-left, 0rem);
+    --safe-right: env(safe-area-inset-right, 0rem);
   }
 
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
   }
 
-  html, body {
+  html {
+    font-size: 100%;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  body {
     margin: 0;
     padding: 0;
     width: 100%;
     max-width: 100%;
-    overflow-x: clip;
+    min-height: 100vh;
+    overflow-x: hidden;
     background: var(--bg);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
-    font-size: 15px;
+    font-size: clamp(0.9375rem, 1vw, 1rem);
     line-height: 1.5;
-    min-height: 100vh;
     overscroll-behavior-y: none;
     word-break: keep-all;
     overflow-wrap: break-word;
   }
 
-  input, select, textarea, button {
+  /* Unified Form Controls */
+  input,
+  select,
+  textarea,
+  button {
     font-family: inherit;
-    font-size: 16px;
+    font-size: 1rem;
     min-width: 0;
     max-width: 100%;
   }
 
-  /* iOS Safari Native Input & Date Reset */
   input[type="date"],
   input[type="number"],
   input[type="text"],
@@ -80,14 +92,24 @@
     appearance: none;
     display: block;
     width: 100%;
+    inline-size: 100%;
+    max-width: 100%;
+    max-inline-size: 100%;
     min-width: 0;
     min-inline-size: 0;
-    max-width: 100%;
     margin: 0;
+    text-align: left;
   }
 
   input[type="date"]::-webkit-date-and-time-value {
     text-align: left;
+    margin: 0;
+  }
+
+  input[type="date"]::-webkit-datetime-edit,
+  input[type="date"]::-webkit-datetime-edit-fields-wrapper {
+    padding: 0;
+    min-width: 0;
   }
 
   button {
@@ -97,173 +119,61 @@
     color: inherit;
   }
 
-  /* Layout Shell */
+  /* App Shell (Mobile-First) */
   .app-shell {
     display: flex;
     width: 100%;
     max-width: 100%;
     min-height: 100vh;
+    overflow-x: hidden;
     padding-top: var(--safe-top);
     padding-left: var(--safe-left);
     padding-right: var(--safe-right);
   }
 
-  /* Sidebar (Desktop & iPad Landscape >= 1024px) */
   .sidebar {
     display: none;
   }
 
-  @media (min-width: 1024px) {
-    .sidebar {
-      display: flex;
-      flex-direction: column;
-      width: 248px;
-      flex-shrink: 0;
-      background: var(--surface);
-      border-right: 1px solid var(--border);
-      padding: 20px 14px calc(20px + var(--safe-bottom));
-      position: sticky;
-      top: var(--safe-top);
-      height: calc(100vh - var(--safe-top));
-      overflow-y: auto;
-      z-index: 20;
-    }
-    .bottom-nav {
-      display: none !important;
-    }
-  }
-
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 4px 6px 16px;
-    border-bottom: 1px solid var(--border);
-    margin-bottom: 14px;
-    min-width: 0;
-  }
-
-  .brand-icon {
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
-    background: linear-gradient(135deg, #1e3a8a, #2563eb);
-    color: #fff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  .brand-title {
-    font-weight: 800;
-    font-size: 15px;
-    letter-spacing: -0.02em;
-    color: var(--text);
-  }
-
-  .brand-sub {
-    font-size: 12px;
-    color: var(--text-muted);
-  }
-
-  .nav-list {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    flex: 1;
-  }
-
-  .nav-btn {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-    padding: 11px 12px;
-    border-radius: var(--radius-sm);
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--text-sub);
-    text-align: left;
-    transition: all 0.15s ease;
-  }
-
-  .nav-btn:hover {
-    background: var(--surface-2);
-    color: var(--text);
-  }
-
-  .nav-btn.active {
-    background: var(--primary-light);
-    color: var(--primary);
-    font-weight: 700;
-  }
-
-  .sidebar-export-box {
-    margin-top: 14px;
-    padding: 12px;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .sidebar-export-title {
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--text-sub);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-  }
-
-  /* Main Area */
   .main-wrap {
     flex: 1 1 auto;
     width: 100%;
+    max-width: 100%;
     min-width: 0;
     display: flex;
     flex-direction: column;
-    padding-bottom: calc(82px + var(--safe-bottom));
+    padding-bottom: calc(5.25rem + var(--safe-bottom));
   }
 
-  @media (min-width: 1024px) {
-    .main-wrap {
-      padding-bottom: calc(28px + var(--safe-bottom));
-    }
-  }
-
-  /* Sticky Top Header */
+  /* Top Bar */
   .topbar {
     position: sticky;
     top: 0;
     z-index: 15;
+    width: 100%;
+    max-width: 100%;
     background: rgba(255, 255, 255, 0.94);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--border);
-    padding: 10px clamp(12px, 2vw, 18px);
+    backdrop-filter: blur(0.75rem);
+    -webkit-backdrop-filter: blur(0.75rem);
+    border-bottom: 0.0625rem solid var(--border);
+    padding: 0.625rem clamp(0.75rem, 2.5vw, 1.25rem);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 0.5rem;
     flex-wrap: wrap;
-    width: 100%;
   }
 
   .topbar-left {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 0.5rem;
     min-width: 0;
     flex: 1 1 auto;
   }
 
   .page-heading {
-    font-size: clamp(15px, 2.4vw, 18px);
+    font-size: clamp(1rem, 2.5vw, 1.125rem);
     font-weight: 800;
     letter-spacing: -0.02em;
     white-space: nowrap;
@@ -274,10 +184,10 @@
   .status-pill {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 3px 8px;
-    border-radius: 999px;
-    font-size: 11px;
+    gap: 0.25rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999rem;
+    font-size: 0.7rem;
     font-weight: 700;
     white-space: nowrap;
     flex-shrink: 0;
@@ -302,7 +212,7 @@
   .topbar-actions {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 0.375rem;
     flex-wrap: wrap;
     flex-shrink: 0;
   }
@@ -312,50 +222,63 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
-    min-height: 40px;
-    padding: 8px 14px;
+    gap: 0.35rem;
+    min-height: 2.5rem;
+    padding: 0.5rem 0.875rem;
     border-radius: var(--radius-sm);
-    font-size: 13px;
+    font-size: 0.85rem;
     font-weight: 700;
-    transition: all 0.15s ease;
+    transition: transform 0.12s ease, background-color 0.15s ease;
     white-space: nowrap;
   }
 
   .btn-sm {
-    min-height: 36px;
-    padding: 6px 11px;
-    font-size: 12.5px;
-    border-radius: 8px;
+    min-height: 2.125rem;
+    padding: 0.375rem 0.6875rem;
+    font-size: 0.78rem;
+    border-radius: 0.5rem;
   }
 
-  @media (max-width: 400px) {
-    .topbar-actions .btn-sm {
-      padding: 5px 8px;
-      font-size: 11.5px;
-      min-height: 32px;
-    }
+  .btn-full {
+    width: 100%;
   }
 
   .btn-primary {
     background: var(--primary);
     color: #fff;
-    box-shadow: 0 1px 2px rgba(29, 78, 216, 0.25);
+    box-shadow: 0 0.0625rem 0.125rem rgba(29, 78, 216, 0.25);
   }
-  .btn-primary:active { transform: scale(0.98); background: var(--primary-dark); }
+  .btn-primary:active {
+    transform: scale(0.98);
+    background: var(--primary-dark);
+  }
 
   .btn-emerald {
     background: var(--emerald);
     color: #fff;
   }
-  .btn-emerald:active { transform: scale(0.98); }
+  .btn-emerald:active {
+    transform: scale(0.98);
+  }
+
+  .btn-teal {
+    background: var(--teal);
+    color: #fff;
+  }
+
+  .btn-violet {
+    background: var(--violet);
+    color: #fff;
+  }
 
   .btn-outline {
     background: var(--surface);
     color: var(--text);
-    border: 1px solid var(--border-strong);
+    border: 0.0625rem solid var(--border-strong);
   }
-  .btn-outline:active { background: var(--surface-2); }
+  .btn-outline:active {
+    background: var(--surface-2);
+  }
 
   .btn-soft {
     background: var(--primary-light);
@@ -367,115 +290,106 @@
     color: var(--rose);
   }
 
-  /* Container & Fluid Grids */
+  /* Container & Mobile-First Grids */
   .container {
     width: 100%;
-    max-width: 1220px;
+    max-width: 76rem;
     margin: 0 auto;
-    padding: clamp(12px, 2vw, 18px);
+    padding: clamp(0.75rem, 2.5vw, 1.25rem);
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 1rem;
     min-width: 0;
   }
 
   .grid-2 {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
+    gap: 1rem;
     width: 100%;
-  }
-
-  @media (min-width: 820px) and (max-width: 1023px), (min-width: 1140px) {
-    .grid-2 {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+    min-width: 0;
   }
 
   .grid-4 {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(8px, 1.5vw, 14px);
+    gap: clamp(0.5rem, 1.8vw, 0.875rem);
     width: 100%;
-  }
-
-  @media (max-width: 340px) {
-    .grid-4 {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
-  @media (min-width: 700px) and (max-width: 1023px), (min-width: 1120px) {
-    .grid-4 {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
+    min-width: 0;
   }
 
   /* Cards */
   .card {
     background: var(--surface);
-    border: 1px solid var(--border);
+    border: 0.0625rem solid var(--border);
     border-radius: var(--radius);
-    padding: clamp(14px, 2vw, 18px);
+    padding: clamp(0.875rem, 2.5vw, 1.25rem);
     box-shadow: var(--shadow-sm);
-    min-width: 0;
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
   }
 
   .card-header {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 8px;
+    gap: 0.5rem;
     flex-wrap: wrap;
-    margin-bottom: 12px;
+    margin-bottom: 0.875rem;
+  }
+
+  .card-header-main {
+    min-width: 0;
+    flex: 1 1 12rem;
   }
 
   .card-title {
-    font-size: 15px;
+    font-size: clamp(0.95rem, 2vw, 1.05rem);
     font-weight: 800;
     color: var(--text);
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: 0.45rem;
     min-width: 0;
   }
 
   .card-sub {
-    font-size: 12px;
+    font-size: 0.78rem;
     color: var(--text-muted);
-    margin-top: 2px;
+    margin-top: 0.2rem;
   }
 
   /* Stat Cards */
   .stat-card {
     background: var(--surface);
-    border: 1px solid var(--border);
+    border: 0.0625rem solid var(--border);
     border-radius: var(--radius);
-    padding: clamp(11px, 1.8vw, 15px);
+    padding: clamp(0.75rem, 2vw, 1rem);
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 0.25rem;
     box-shadow: var(--shadow-sm);
     min-width: 0;
     width: 100%;
   }
 
   .stat-label {
-    font-size: 12px;
+    font-size: 0.75rem;
     font-weight: 600;
     color: var(--text-muted);
   }
 
   .stat-val {
-    font-size: clamp(19px, 2.5vw, 23px);
+    font-size: clamp(1.2rem, 3vw, 1.45rem);
     font-weight: 800;
     letter-spacing: -0.02em;
     color: var(--text);
   }
 
   .stat-desc {
-    font-size: 11px;
+    font-size: 0.72rem;
     color: var(--text-sub);
     line-height: 1.4;
   }
@@ -485,89 +399,103 @@
     background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
     color: #fff;
     border-radius: var(--radius);
-    padding: clamp(14px, 2.2vw, 20px);
+    padding: clamp(0.95rem, 2.5vw, 1.35rem);
     box-shadow: var(--shadow);
     width: 100%;
+    max-width: 100%;
     min-width: 0;
+    overflow: hidden;
   }
 
   .hero-top {
     display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 14px;
-    flex-wrap: wrap;
-    margin-bottom: 14px;
+    flex-direction: column;
+    gap: 0.875rem;
+    margin-bottom: 0.875rem;
+    min-width: 0;
   }
 
   .hero-summary-col {
-    flex: 1 1 240px;
     min-width: 0;
+  }
+
+  .hero-dday-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .hero-dday-text {
+    font-size: clamp(1.3rem, 3.8vw, 1.65rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .hero-pct-badge {
+    font-size: clamp(1rem, 2.5vw, 1.2rem);
+    font-weight: 800;
+    color: #7dd3fc;
   }
 
   .hero-date-controls {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    flex: 1 1 320px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.625rem;
     width: 100%;
     min-width: 0;
-  }
-
-  @media (max-width: 440px) {
-    .hero-date-controls {
-      grid-template-columns: minmax(0, 1fr);
-    }
   }
 
   .hero-date-field {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 0.3rem;
     min-width: 0;
+    width: 100%;
   }
 
   .hero-date-field label {
-    font-size: 11.5px;
+    font-size: 0.75rem;
     font-weight: 700;
     opacity: 0.92;
   }
 
   .hero-ref-row {
     display: flex;
-    gap: 6px;
-    align-items: center;
-    min-width: 0;
+    align-items: stretch;
+    gap: 0.45rem;
     width: 100%;
+    min-width: 0;
   }
 
   .hero-date-input {
-    height: 40px;
-    line-height: 38px;
-    padding: 0 10px;
-    font-size: 14px;
+    height: 2.625rem;
+    line-height: 2.5rem;
+    padding: 0 0.75rem;
+    font-size: 0.9375rem;
     font-weight: 700;
-    border-radius: 9px;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    background-color: rgba(255, 255, 255, 0.97);
+    border-radius: 0.5625rem;
+    border: 0.0625rem solid rgba(255, 255, 255, 0.25);
+    background-color: rgba(255, 255, 255, 0.98);
     color: #0f172a;
+    flex: 1 1 0%;
     width: 100%;
     min-width: 0;
-    flex: 1 1 auto;
   }
 
   .hero-today-btn {
-    height: 40px;
-    padding: 0 12px;
-    font-size: 12.5px;
+    height: 2.625rem;
+    padding: 0 0.875rem;
+    font-size: 0.8125rem;
     font-weight: 700;
-    border-radius: 9px;
+    border-radius: 0.5625rem;
     background: rgba(255, 255, 255, 0.16);
-    border: 1px solid rgba(255, 255, 255, 0.3);
+    border: 0.0625rem solid rgba(255, 255, 255, 0.3);
     color: #fff;
-    flex-shrink: 0;
+    flex: 0 0 auto;
     white-space: nowrap;
   }
+
   .hero-today-btn:active {
     background: rgba(255, 255, 255, 0.28);
   }
@@ -575,28 +503,28 @@
   .rank-badge {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 0.375rem;
     background: rgba(255, 255, 255, 0.14);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-size: 12px;
+    border: 0.0625rem solid rgba(255, 255, 255, 0.22);
+    padding: 0.25rem 0.625rem;
+    border-radius: 999rem;
+    font-size: 0.75rem;
     font-weight: 700;
   }
 
   .progress-track {
     width: 100%;
-    height: 12px;
+    height: 0.75rem;
     background: rgba(255, 255, 255, 0.16);
-    border-radius: 999px;
+    border-radius: 999rem;
     overflow: hidden;
-    margin: 8px 0;
+    margin: 0.5rem 0;
   }
 
   .progress-fill {
     height: 100%;
     background: linear-gradient(90deg, #38bdf8, #34d399);
-    border-radius: 999px;
+    border-radius: 999rem;
     transition: width 0.3s ease;
   }
 
@@ -604,147 +532,108 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 8px;
+    gap: 0.5rem;
     flex-wrap: wrap;
-    font-size: 12px;
+    font-size: 0.75rem;
     opacity: 0.92;
   }
 
-  /* Predictable, Aligned Form Grids */
-  .form-grid {
+  /* Mobile-First Form Grids (1-column on mobile, expands at 768px) */
+  .form-2col,
+  .form-3col {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
+    gap: 0.75rem;
     width: 100%;
-  }
-
-  /* 2 equal columns (e.g. Start Date + End Date, Enlist Date + Discharge Date) */
-  .form-pair {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    width: 100%;
-  }
-
-  /* Date + Days pair (62% / 38% on mobile, equal in 3-col desktop) */
-  .form-date-days {
-    display: grid;
-    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-    gap: 10px;
-    width: 100%;
-  }
-
-  /* 3-field entry form: Date + Days on row 1, Note full width on row 2 (mobile), 3-col on wide screen */
-  .form-entry-3 {
-    display: grid;
-    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-    gap: 10px;
-    width: 100%;
-  }
-  .form-entry-3 .field-span-full {
-    grid-column: 1 / -1;
-  }
-
-  @media (min-width: 640px) {
-    .form-entry-3 {
-      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.75fr) minmax(0, 1.45fr);
-    }
-    .form-entry-3 .field-span-full {
-      grid-column: auto;
-    }
-  }
-
-  /* Base info 3-field form: Enlist + Discharge on row 1, Annual Leave full width on row 2 (mobile), 3-col on wide screen */
-  .form-base-3 {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    width: 100%;
-  }
-  .form-base-3 .field-span-full {
-    grid-column: 1 / -1;
-  }
-
-  @media (min-width: 640px) {
-    .form-base-3 {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr);
-    }
-    .form-base-3 .field-span-full {
-      grid-column: auto;
-    }
-  }
-
-  /* Planner title + distance: stacked cleanly on narrow mobile, 2-col >= 540px */
-  .form-split-540 {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-    width: 100%;
-  }
-
-  @media (min-width: 540px) {
-    .form-split-540 {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+    min-width: 0;
+    margin-bottom: 0.75rem;
   }
 
   .field {
     display: flex;
     flex-direction: column;
-    gap: 5px;
-    min-width: 0;
+    gap: 0.35rem;
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
   }
 
   .field label {
-    font-size: 12px;
+    font-size: 0.78rem;
     font-weight: 700;
     color: var(--text-sub);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    line-height: 1.35;
   }
 
-  .input, .select {
+  .input,
+  .select {
     width: 100%;
+    max-width: 100%;
     min-width: 0;
-    height: 44px;
-    line-height: 42px;
-    padding: 0 12px;
-    border: 1px solid var(--border-strong);
+    height: 2.75rem;
+    line-height: 2.625rem;
+    padding: 0 0.75rem;
+    border: 0.0625rem solid var(--border-strong);
     border-radius: var(--radius-sm);
     background-color: var(--surface);
     color: var(--text);
-    font-size: 15px;
+    font-size: 1rem;
     outline: none;
     transition: border-color 0.15s, box-shadow 0.15s;
   }
 
   .select {
-    padding-right: 34px;
+    padding-right: 2.125rem;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
     background-repeat: no-repeat;
-    background-position: right 10px center;
-    background-size: 16px 16px;
+    background-position: right 0.65rem center;
+    background-size: 1rem 1rem;
+    overflow: hidden;
     text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
-  .input:focus, .select:focus {
+  .input:focus,
+  .select:focus {
     border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    box-shadow: 0 0 0 0.1875rem rgba(29, 78, 216, 0.12);
+  }
+
+  /* Summary Pill Banner inside Form */
+  .summary-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.65rem 0.75rem;
+    background: var(--primary-light);
+    border-radius: var(--radius-sm);
+    margin-bottom: 0.75rem;
+    width: 100%;
+    min-width: 0;
   }
 
   /* Stepper */
+  .stepper-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 0.875rem;
+    width: 100%;
+    min-width: 0;
+  }
+
   .stepper-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    padding: 10px 12px;
-    border: 1px solid var(--border);
+    padding: 0.65rem 0.75rem;
+    border: 0.0625rem solid var(--border);
     border-radius: var(--radius-sm);
     background: var(--surface-2);
-    gap: 10px;
+    gap: 0.625rem;
     width: 100%;
     min-width: 0;
   }
@@ -752,38 +641,42 @@
   .stepper-info {
     display: flex;
     flex-direction: column;
-    flex: 1 1 180px;
+    flex: 1 1 11rem;
     min-width: 0;
   }
 
   .stepper-controls {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 0.5rem;
     margin-left: auto;
     flex-shrink: 0;
   }
 
   .step-btn {
-    width: 36px;
-    height: 36px;
-    border-radius: 9px;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.5625rem;
     background: var(--surface);
-    border: 1px solid var(--border-strong);
-    font-size: 18px;
+    border: 0.0625rem solid var(--border-strong);
+    font-size: 1.125rem;
     font-weight: 700;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
   }
-  .step-btn:active { background: var(--primary-light); color: var(--primary); }
+
+  .step-btn:active {
+    background: var(--primary-light);
+    color: var(--primary);
+  }
 
   .step-val {
-    min-width: 62px;
+    min-width: 3.875rem;
     text-align: center;
     font-weight: 800;
-    font-size: 13.5px;
+    font-size: 0.85rem;
     white-space: nowrap;
   }
 
@@ -791,10 +684,10 @@
   .badge {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 3px 8px;
-    border-radius: 6px;
-    font-size: 11px;
+    gap: 0.25rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 0.375rem;
+    font-size: 0.7rem;
     font-weight: 700;
     max-width: 100%;
   }
@@ -811,7 +704,7 @@
   .item-list {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 0.625rem;
     width: 100%;
     min-width: 0;
   }
@@ -821,9 +714,9 @@
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 10px;
-    padding: 12px;
-    border: 1px solid var(--border);
+    gap: 0.625rem;
+    padding: 0.75rem;
+    border: 0.0625rem solid var(--border);
     border-radius: var(--radius-sm);
     background: var(--surface);
     width: 100%;
@@ -832,33 +725,33 @@
 
   .list-item-main {
     min-width: 0;
-    flex: 1 1 180px;
+    flex: 1 1 11rem;
   }
 
   .list-item-title {
     font-weight: 700;
-    font-size: 14px;
+    font-size: 0.875rem;
     color: var(--text);
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 0.375rem;
     flex-wrap: wrap;
   }
 
   .list-item-meta {
-    font-size: 12px;
+    font-size: 0.75rem;
     color: var(--text-muted);
-    margin-top: 3px;
+    margin-top: 0.2rem;
   }
 
-  /* Calendar Header (Two Clean Rows: Month Nav + Quick Jump Bar) */
+  /* Calendar (2-Row Header for Clean Mobile Spacing) */
   .cal-header-wrap {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    padding-bottom: 12px;
-    margin-bottom: 12px;
-    border-bottom: 1px solid var(--border);
+    gap: 0.625rem;
+    padding-bottom: 0.75rem;
+    margin-bottom: 0.75rem;
+    border-bottom: 0.0625rem solid var(--border);
     width: 100%;
   }
 
@@ -866,13 +759,13 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 0.5rem;
     width: 100%;
   }
 
   .cal-month-title {
     margin: 0;
-    font-size: clamp(17px, 3vw, 20px);
+    font-size: clamp(1.05rem, 3vw, 1.25rem);
     font-weight: 800;
     text-align: center;
     letter-spacing: -0.02em;
@@ -884,29 +777,37 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 0.5rem;
+    flex-wrap: wrap;
     width: 100%;
   }
 
   .cal-quick-hint {
-    font-size: 12px;
+    font-size: 0.75rem;
     color: var(--text-muted);
     font-weight: 600;
+  }
+
+  .cal-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin-bottom: 0.75rem;
   }
 
   .cal-grid {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: clamp(3px, 0.7vw, 6px);
+    gap: clamp(0.1875rem, 0.7vw, 0.375rem);
     width: 100%;
   }
 
   .cal-dow {
     text-align: center;
-    font-size: 12px;
+    font-size: 0.75rem;
     font-weight: 700;
     color: var(--text-muted);
-    padding: 6px 0;
+    padding: 0.375rem 0;
     min-width: 0;
   }
   .cal-dow:first-child { color: var(--rose); }
@@ -915,14 +816,14 @@
   .cal-cell {
     min-width: 0;
     width: 100%;
-    min-height: clamp(66px, 11vw, 102px);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: clamp(3px, 0.7vw, 6px);
+    min-height: clamp(4.125rem, 11vw, 6.375rem);
+    border: 0.0625rem solid var(--border);
+    border-radius: 0.5rem;
+    padding: clamp(0.1875rem, 0.7vw, 0.375rem);
     background: var(--surface);
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 0.125rem;
     cursor: pointer;
     transition: border-color 0.15s, background 0.15s;
     overflow: hidden;
@@ -931,49 +832,49 @@
   .cal-cell:hover { border-color: var(--primary); }
   .cal-cell.other-month { background: var(--surface-2); opacity: 0.45; }
   .cal-cell.is-holiday { background: #fff8f9; }
-  .cal-cell.is-today { border: 2px solid var(--primary); background: var(--primary-light); }
-  .cal-cell.is-selected { box-shadow: inset 0 0 0 2px var(--indigo); }
+  .cal-cell.is-today { border: 0.125rem solid var(--primary); background: var(--primary-light); }
+  .cal-cell.is-selected { box-shadow: inset 0 0 0 0.125rem var(--indigo); }
 
   .cal-day-num {
-    font-size: clamp(11px, 1.5vw, 12.5px);
+    font-size: clamp(0.7rem, 1.5vw, 0.78rem);
     font-weight: 700;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 2px;
+    gap: 0.125rem;
     min-width: 0;
   }
 
   .cal-day-num.red-day { color: var(--rose); }
   .cal-day-num.blue-day { color: var(--primary); }
 
+  .cal-today-tag {
+    display: none;
+    font-size: 0.625rem;
+    color: var(--primary);
+  }
+
   .cal-pill {
     display: block;
     width: 100%;
     max-width: 100%;
-    font-size: clamp(9px, 1.25vw, 10.5px);
+    font-size: clamp(0.5625rem, 1.25vw, 0.65625rem);
     font-weight: 700;
-    padding: 1.5px 4px;
-    border-radius: 4px;
+    padding: 0.1rem 0.25rem;
+    border-radius: 0.25rem;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     line-height: 1.25;
   }
 
-  @media (max-width: 480px) {
-    .cal-today-tag {
-      display: none;
-    }
-  }
-
   /* Alert Boxes */
   .alert {
-    padding: 12px 14px;
+    padding: 0.75rem 0.875rem;
     border-radius: var(--radius-sm);
-    font-size: 13px;
+    font-size: 0.8125rem;
     line-height: 1.55;
-    border: 1px solid transparent;
+    border: 0.0625rem solid transparent;
     width: 100%;
     min-width: 0;
   }
@@ -982,30 +883,30 @@
   .alert-warn { background: var(--amber-light); border-color: #fde68a; color: #92400e; }
   .alert-danger { background: var(--rose-light); border-color: #fecdd3; color: #9f1239; }
 
-  /* Rule List inside TMO Box */
   .rule-list {
-    margin: 6px 0 0;
-    padding-left: 18px;
+    margin: 0.375rem 0 0;
+    padding-left: 1.125rem;
     display: flex;
     flex-direction: column;
-    gap: 5px;
-    font-size: 12.5px;
+    gap: 0.35rem;
+    font-size: 0.78rem;
   }
 
-  /* Bottom Tab Bar (Mobile & Tablet < 1024px) */
+  /* Bottom Navigation (< 1024px) */
   .bottom-nav {
     position: fixed;
     bottom: 0;
     left: 0;
     right: 0;
     width: 100%;
+    max-width: 100%;
     background: rgba(255, 255, 255, 0.96);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border-top: 1px solid var(--border);
+    backdrop-filter: blur(0.875rem);
+    -webkit-backdrop-filter: blur(0.875rem);
+    border-top: 0.0625rem solid var(--border);
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    padding: 6px 4px calc(6px + var(--safe-bottom));
+    padding: 0.375rem 0.25rem calc(0.375rem + var(--safe-bottom));
     z-index: 30;
   }
 
@@ -1014,13 +915,13 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 3px;
-    min-height: 48px;
+    gap: 0.2rem;
+    min-height: 3rem;
     min-width: 0;
-    font-size: 11px;
+    font-size: 0.6875rem;
     font-weight: 600;
     color: var(--text-muted);
-    border-radius: 8px;
+    border-radius: 0.5rem;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1032,32 +933,36 @@
   }
 
   /* Views */
-  .view-section { display: none; min-width: 0; width: 100%; }
-  .view-section.active { display: flex; flex-direction: column; gap: 16px; }
+  .view-section {
+    display: none;
+    min-width: 0;
+    width: 100%;
+  }
+  .view-section.active {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
 
   /* Toast */
   .toast {
     position: fixed;
     left: 50%;
-    bottom: calc(76px + var(--safe-bottom));
-    transform: translateX(-50%) translateY(20px);
+    bottom: calc(4.75rem + var(--safe-bottom));
+    transform: translateX(-50%) translateY(1.25rem);
     background: #0f172a;
     color: #fff;
-    padding: 11px 18px;
-    border-radius: 999px;
-    font-size: 13px;
+    padding: 0.6875rem 1.125rem;
+    border-radius: 999rem;
+    font-size: 0.8125rem;
     font-weight: 700;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    box-shadow: 0 0.625rem 1.5625rem rgba(0, 0, 0, 0.25);
     opacity: 0;
     pointer-events: none;
     transition: all 0.22s ease;
     z-index: 100;
     max-width: 90vw;
     text-align: center;
-  }
-
-  @media (min-width: 1024px) {
-    .toast { bottom: 28px; }
   }
 
   .toast.show {
@@ -1073,30 +978,32 @@
     display: none;
     align-items: center;
     justify-content: center;
-    padding: 16px;
+    padding: 1rem;
     z-index: 90;
   }
-  .modal-backdrop.open { display: flex; }
+  .modal-backdrop.open {
+    display: flex;
+  }
 
   .modal-card {
     background: var(--surface);
     border-radius: var(--radius);
     width: 100%;
-    max-width: 520px;
+    max-width: 32.5rem;
     max-height: 85vh;
     overflow-y: auto;
-    padding: 18px;
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    padding: 1.125rem;
+    box-shadow: 0 1.25rem 2.5rem rgba(0, 0, 0, 0.2);
   }
 
   .code-box {
     width: 100%;
-    min-height: 96px;
-    padding: 10px;
+    min-height: 6rem;
+    padding: 0.625rem;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 12px;
-    border: 1px solid var(--border-strong);
-    border-radius: 8px;
+    font-size: 0.78rem;
+    border: 0.0625rem solid var(--border-strong);
+    border-radius: 0.5rem;
     background: var(--surface-2);
     color: var(--text);
     resize: vertical;
@@ -1107,19 +1014,20 @@
     max-width: 100%;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
-    border: 1px solid var(--border);
+    border: 0.0625rem solid var(--border);
     border-radius: var(--radius-sm);
   }
 
   table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
 
-  th, td {
-    padding: 9px 10px;
-    border-bottom: 1px solid var(--border);
+  th,
+  td {
+    padding: 0.5625rem 0.625rem;
+    border-bottom: 0.0625rem solid var(--border);
     text-align: left;
   }
 
@@ -1130,13 +1038,176 @@
     white-space: nowrap;
   }
 
-  tr:last-child td { border-bottom: none; }
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  /* ==================== BREAKPOINT 1: TABLET (>= 768px) ==================== */
+  @media (min-width: 768px) {
+    .grid-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .grid-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .hero-top {
+      flex-direction: row;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+
+    .hero-summary-col {
+      flex: 1 1 42%;
+    }
+
+    .hero-date-controls {
+      flex: 1 1 55%;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .form-2col {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .form-3col {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr) minmax(0, 1.4fr);
+    }
+
+    .cal-today-tag {
+      display: inline;
+    }
+  }
+
+  /* ==================== BREAKPOINT 2: DESKTOP (>= 1024px) ==================== */
+  @media (min-width: 1024px) {
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      width: 15.5rem;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 0.0625rem solid var(--border);
+      padding: 1.25rem 0.875rem calc(1.25rem + var(--safe-bottom));
+      position: sticky;
+      top: var(--safe-top);
+      height: calc(100vh - var(--safe-top));
+      overflow-y: auto;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      padding: 0.25rem 0.375rem 1rem;
+      border-bottom: 0.0625rem solid var(--border);
+      margin-bottom: 0.875rem;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 2.375rem;
+      height: 2.375rem;
+      border-radius: 0.625rem;
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 0.9375rem;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      flex: 1;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      width: 100%;
+      padding: 0.6875rem 0.75rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-sub);
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .nav-btn.active {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .sidebar-export-box {
+      margin-top: 0.875rem;
+      padding: 0.75rem;
+      background: var(--surface-2);
+      border: 0.0625rem solid var(--border);
+      border-radius: var(--radius-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .sidebar-export-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.375rem;
+    }
+
+    .sidebar-export-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.375rem;
+    }
+
+    .bottom-nav {
+      display: none;
+    }
+
+    .main-wrap {
+      padding-bottom: calc(1.75rem + var(--safe-bottom));
+    }
+
+    .toast {
+      bottom: 1.75rem;
+    }
+  }
 </style>
 </head>
 <body>
 
 <div class="app-shell">
-  <!-- Left Sidebar (Desktop & iPad Landscape >= 1024px) -->
+  <!-- Desktop Sidebar (>= 1024px) -->
   <aside class="sidebar">
     <div class="brand">
       <div class="brand-icon">
@@ -1178,10 +1249,10 @@
         <span>원클릭 파일 백업</span>
         <span id="sidebar-env-tag" class="badge b-blue">오프라인</span>
       </div>
-      <button class="btn btn-primary btn-sm" style="width:100%" onclick="exportHtmlSnapshot()">
+      <button class="btn btn-primary btn-sm btn-full" onclick="exportHtmlSnapshot()">
         HTML 파일로 저장 (데이터 포함)
       </button>
-      <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px;">
+      <div class="sidebar-export-pair">
         <button class="btn btn-outline btn-sm" onclick="exportJsonFile()">JSON 저장</button>
         <button class="btn btn-outline btn-sm" onclick="triggerImportFile()">불러오기</button>
       </div>
@@ -1220,13 +1291,13 @@
         <div class="hero-card">
           <div class="hero-top">
             <div class="hero-summary-col">
-              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+              <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.375rem;">
                 <span class="rank-badge" id="hero-rank">이병</span>
-                <span style="font-size:12px; opacity:0.88;" id="hero-period">2026.08.31 ~ 2028.05.30</span>
+                <span style="font-size:0.78rem; opacity:0.88;" id="hero-period">2026.08.31 ~ 2028.05.30</span>
               </div>
-              <div style="display:flex; align-items:baseline; gap:8px; flex-wrap:wrap;">
-                <div style="font-size:clamp(21px, 3vw, 25px); font-weight:800; letter-spacing:-0.02em;" id="hero-dday">전역까지 D-639</div>
-                <div style="font-size:clamp(16px, 2.2vw, 19px); font-weight:800; color:#7dd3fc;" id="hero-pct-badge">(0.0%)</div>
+              <div class="hero-dday-row">
+                <div class="hero-dday-text" id="hero-dday">전역까지 D-639</div>
+                <div class="hero-pct-badge" id="hero-pct-badge">(0.0%)</div>
               </div>
             </div>
 
@@ -1256,8 +1327,8 @@
 
         <!-- Performance Pass 4-Metric Cards -->
         <div style="min-width:0;">
-          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
-            <span style="font-size:14px; font-weight:800; color:var(--text);">성과제 외박 현황 (<span id="dash-perf-type-label">8주 3박 4일</span> · 기산일 <span id="dash-perf-start-label">2026-10-05</span>)</span>
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.5rem; flex-wrap:wrap; gap:0.375rem;">
+            <span style="font-size:0.875rem; font-weight:800; color:var(--text);">성과제 외박 현황 (<span id="dash-perf-type-label">8주 3박 4일</span> · 기산일 <span id="dash-perf-start-label">2026-10-05</span>)</span>
             <span class="badge b-indigo" id="dash-next-perf-dday">다음 주기 D-0</span>
           </div>
           <div class="grid-4">
@@ -1286,7 +1357,7 @@
 
         <!-- Leave Balances Grid -->
         <div style="min-width:0;">
-          <div style="font-size:14px; font-weight:800; color:var(--text); margin-bottom:8px;">휴가 종류별 잔여 일수 (오늘 날짜 기준)</div>
+          <div style="font-size:0.875rem; font-weight:800; color:var(--text); margin-bottom:0.5rem;">휴가 종류별 잔여 일수 (오늘 날짜 기준)</div>
           <div class="grid-4">
             <div class="stat-card">
               <span class="stat-label">정기휴가 (연가)</span>
@@ -1343,31 +1414,31 @@
           <!-- Trip Creator -->
           <div class="card">
             <div class="card-header">
-              <div style="min-width:0; flex:1;">
+              <div class="card-header-main">
                 <div class="card-title">새 출타 일정 등록 &amp; 조합 계산</div>
                 <div class="card-sub">성과제는 1회 단위(예: 4일)로 일괄 차감되며 분할 사용이 불가합니다.</div>
               </div>
               <button class="btn btn-soft btn-sm" onclick="autoAllocateTrip()">자동 배분</button>
             </div>
 
-            <div class="form-pair" style="margin-bottom:12px;">
+            <div class="form-2col">
               <div class="field">
-                <label>출발일</label>
+                <label for="trip-start">출발일</label>
                 <input type="date" id="trip-start" class="input" onchange="onTripDateChange()">
               </div>
               <div class="field">
-                <label>복귀일</label>
+                <label for="trip-end">복귀일</label>
                 <input type="date" id="trip-end" class="input" onchange="onTripDateChange()">
               </div>
             </div>
 
-            <div class="form-split-540" style="margin-bottom:12px;">
+            <div class="form-2col">
               <div class="field">
-                <label>출타 명칭 / 메모</label>
+                <label for="trip-title">출타 명칭 / 메모</label>
                 <input type="text" id="trip-title" class="input" placeholder="예: 성과제 외박 + 포상휴가">
               </div>
               <div class="field">
-                <label>이동 거리 요건 (TMO 판정용)</label>
+                <label for="trip-distance">이동 거리 요건 (TMO 판정용)</label>
                 <select id="trip-distance" class="select" onchange="updateTripPreview()">
                   <option value="outside">타 시·군 이동 (TMO 노선 해당)</option>
                   <option value="inside">부대 동일 시·군 내 단거리 이동</option>
@@ -1375,17 +1446,17 @@
               </div>
             </div>
 
-            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; padding:10px 12px; background:var(--primary-light); border-radius:var(--radius-sm); margin-bottom:12px;">
-              <span style="font-weight:700; font-size:13px; color:var(--primary-dark);">선택 기간 총 출타 일수</span>
-              <span style="font-weight:800; font-size:16px; color:var(--primary);" id="trip-total-label">3박 4일 (총 4일)</span>
+            <div class="summary-strip">
+              <span style="font-weight:700; font-size:0.8125rem; color:var(--primary-dark);">선택 기간 총 출타 일수</span>
+              <span style="font-weight:800; font-size:1rem; color:var(--primary);" id="trip-total-label">3박 4일 (총 4일)</span>
             </div>
 
             <!-- Allocation Steppers -->
-            <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px;">
+            <div class="stepper-stack">
               <div class="stepper-row">
                 <div class="stepper-info">
-                  <span style="font-weight:700; font-size:13px; color:var(--indigo);">성과제 외박 (회 단위 일괄 사용)</span>
-                  <span style="font-size:11px; color:var(--text-muted);" id="alloc-perf-hint">1회 = 4일 · 오늘 기준 사용 가능 0회</span>
+                  <span style="font-weight:700; font-size:0.8125rem; color:var(--indigo);">성과제 외박 (회 단위 일괄 사용)</span>
+                  <span style="font-size:0.72rem; color:var(--text-muted);" id="alloc-perf-hint">1회 = 4일 · 오늘 기준 사용 가능 0회</span>
                 </div>
                 <div class="stepper-controls">
                   <button type="button" class="step-btn" onclick="adjustAlloc('perfCount', -1)">−</button>
@@ -1396,8 +1467,8 @@
 
               <div class="stepper-row">
                 <div class="stepper-info">
-                  <span style="font-weight:700; font-size:13px; color:var(--violet);">포상휴가 (만료 임박순 자동 차감)</span>
-                  <span style="font-size:11px; color:var(--text-muted);" id="alloc-reward-hint">유효 잔여 0일</span>
+                  <span style="font-weight:700; font-size:0.8125rem; color:var(--violet);">포상휴가 (만료 임박순 자동 차감)</span>
+                  <span style="font-size:0.72rem; color:var(--text-muted);" id="alloc-reward-hint">유효 잔여 0일</span>
                 </div>
                 <div class="stepper-controls">
                   <button type="button" class="step-btn" onclick="adjustAlloc('rewardDays', -1)">−</button>
@@ -1408,8 +1479,8 @@
 
               <div class="stepper-row">
                 <div class="stepper-info">
-                  <span style="font-weight:700; font-size:13px; color:var(--teal);">위로휴가</span>
-                  <span style="font-size:11px; color:var(--text-muted);" id="alloc-consol-hint">잔여 0일</span>
+                  <span style="font-weight:700; font-size:0.8125rem; color:var(--teal);">위로휴가</span>
+                  <span style="font-size:0.72rem; color:var(--text-muted);" id="alloc-consol-hint">잔여 0일</span>
                 </div>
                 <div class="stepper-controls">
                   <button type="button" class="step-btn" onclick="adjustAlloc('consolDays', -1)">−</button>
@@ -1420,8 +1491,8 @@
 
               <div class="stepper-row">
                 <div class="stepper-info">
-                  <span style="font-weight:700; font-size:13px; color:var(--text-sub);">청원휴가 (경조사·간호 등)</span>
-                  <span style="font-size:11px; color:var(--text-muted);">연가·포상 차감 없음</span>
+                  <span style="font-weight:700; font-size:0.8125rem; color:var(--text-sub);">청원휴가 (경조사·간호 등)</span>
+                  <span style="font-size:0.72rem; color:var(--text-muted);">연가·포상 차감 없음</span>
                 </div>
                 <div class="stepper-controls">
                   <button type="button" class="step-btn" onclick="adjustAlloc('specialDays', -1)">−</button>
@@ -1432,8 +1503,8 @@
 
               <div class="stepper-row">
                 <div class="stepper-info">
-                  <span style="font-weight:700; font-size:13px; color:var(--primary);">정기휴가 (연가) — 1일이라도 포함 시 TMO 미발행</span>
-                  <span style="font-size:11px; color:var(--text-muted);" id="alloc-annual-hint">잔여 28일</span>
+                  <span style="font-weight:700; font-size:0.8125rem; color:var(--primary);">정기휴가 (연가) — 1일이라도 포함 시 TMO 미발행</span>
+                  <span style="font-size:0.72rem; color:var(--text-muted);" id="alloc-annual-hint">잔여 28일</span>
                 </div>
                 <div class="stepper-controls">
                   <button type="button" class="step-btn" onclick="adjustAlloc('annualDays', -1)">−</button>
@@ -1444,19 +1515,19 @@
             </div>
 
             <!-- Allocation Status & Live TMO Verdict -->
-            <div id="alloc-balance-box" class="alert alert-info" style="margin-bottom:10px;"></div>
-            <div id="live-tmo-box" class="alert alert-info" style="margin-bottom:14px;"></div>
+            <div id="alloc-balance-box" class="alert alert-info" style="margin-bottom:0.625rem;"></div>
+            <div id="live-tmo-box" class="alert alert-info" style="margin-bottom:0.875rem;"></div>
 
-            <button class="btn btn-primary" style="width:100%;" onclick="saveTrip()">출타 일정 등록하기</button>
+            <button class="btn btn-primary btn-full" onclick="saveTrip()">출타 일정 등록하기</button>
           </div>
 
           <!-- TMO Rules & Registered Trips -->
-          <div style="display:flex; flex-direction:column; gap:16px; min-width:0;">
+          <div style="display:flex; flex-direction:column; gap:1rem; min-width:0;">
             <div class="card">
               <div class="card-header">
                 <div class="card-title">TMO (왕복 후급증) 발행 규정 안내</div>
               </div>
-              <div class="alert alert-info" style="font-size:12.5px;">
+              <div class="alert alert-info" style="font-size:0.8rem;">
                 <strong>적용 중인 후급증 자동 판정 기준 (3대 원칙):</strong>
                 <ol class="rule-list">
                   <li><strong>왕복 후급증 발행 (연가 0일 조건):</strong><br>포상, 위로, 청원, 포상+위로, 포상+청원, 위로+청원, 포상+위로+청원휴가</li>
@@ -1482,14 +1553,15 @@
         <!-- Performance Pass Config & Used Deduction -->
         <div class="card">
           <div class="card-header">
-            <div style="min-width:0; flex:1;">
+            <div class="card-header-main">
               <div class="card-title">성과제 외박 주기 및 기산일 설정</div>
               <div class="card-sub">기산일 당일에는 성과제가 없으며, 기산일로부터 설정한 주기(예: 8주)가 지난 날 첫 번째 성과제가 발생합니다.</div>
             </div>
           </div>
-          <div class="form-split-540" style="margin-bottom:12px;">
+
+          <div class="form-2col">
             <div class="field">
-              <label>성과제 종류 선택</label>
+              <label for="perf-preset">성과제 종류 선택</label>
               <select id="perf-preset" class="select" onchange="onPerfPresetChange(this.value)">
                 <option value="8w4d">8주마다 3박 4일 (4일 단위)</option>
                 <option value="6w3d">6주마다 2박 3일 (3일 단위)</option>
@@ -1498,26 +1570,27 @@
               </select>
             </div>
             <div class="field">
-              <label>성과제 기산일 (직접 입력 · 주기 시작일)</label>
+              <label for="perf-start-date">성과제 기산일 (직접 입력 · 주기 시작일)</label>
               <input type="date" id="perf-start-date" class="input" onchange="saveBaseSettings()">
             </div>
           </div>
-          <div class="form-pair" style="margin-bottom:12px;">
+
+          <div class="form-2col">
             <div class="field">
-              <label>발생 주기 (주 단위)</label>
+              <label for="perf-weeks">발생 주기 (주 단위)</label>
               <input type="number" id="perf-weeks" class="input" min="1" max="24" onchange="saveBaseSettings()">
             </div>
             <div class="field">
-              <label>1회 부여 일수 (일)</label>
+              <label for="perf-days">1회 부여 일수 (일)</label>
               <input type="number" id="perf-days" class="input" min="1" max="10" onchange="saveBaseSettings()">
             </div>
           </div>
 
           <!-- Direct Used Performance Pass Counter -->
-          <div class="stepper-row" style="margin-bottom:10px;">
+          <div class="stepper-row" style="margin-bottom:0.625rem;">
             <div class="stepper-info">
-              <span style="font-weight:700; font-size:13px; color:var(--rose);">이미 사용한 성과제 수 (직접 차감 입력)</span>
-              <span style="font-size:11px; color:var(--text-muted);" id="perf-used-breakdown-hint">출타 일정 사용 0회 + 직접 차감 0회 = 총 0회 제외됨</span>
+              <span style="font-weight:700; font-size:0.8125rem; color:var(--rose);">이미 사용한 성과제 수 (직접 차감 입력)</span>
+              <span style="font-size:0.72rem; color:var(--text-muted);" id="perf-used-breakdown-hint">출타 일정 사용 0회 + 직접 차감 0회 = 총 0회 제외됨</span>
             </div>
             <div class="stepper-controls">
               <button type="button" class="step-btn" onclick="adjustManualPerfUsed(-1)">−</button>
@@ -1526,11 +1599,11 @@
             </div>
           </div>
 
-          <details style="margin-top:8px;">
-            <summary style="cursor:pointer; font-size:13px; font-weight:700; color:var(--indigo); padding:6px 0;">
+          <details style="margin-top:0.5rem;">
+            <summary style="cursor:pointer; font-size:0.8125rem; font-weight:700; color:var(--indigo); padding:0.375rem 0;">
               기산일(<span id="perf-summary-start">2026-10-05</span>) 이후 성과제 발생 예정일표 보기 (총 <span id="perf-cycle-total-count">10</span>회)
             </summary>
-            <div class="table-wrap" style="margin-top:8px;">
+            <div class="table-wrap" style="margin-top:0.5rem;">
               <table>
                 <thead>
                   <tr>
@@ -1550,28 +1623,28 @@
           <!-- Consolation Leave Direct Input -->
           <div class="card">
             <div class="card-header">
-              <div style="min-width:0; flex:1;">
+              <div class="card-header-main">
                 <div class="card-title" style="color:var(--teal);">위로휴가 직접 기입</div>
                 <div class="card-sub">받은 날짜와 일수, 사유를 직접 입력해 관리합니다.</div>
               </div>
               <button class="btn btn-soft btn-sm" onclick="presetMonthlyConsolation()">매월 2일 일괄</button>
             </div>
 
-            <div class="form-entry-3" style="margin-bottom:10px;">
+            <div class="form-3col">
               <div class="field">
-                <label>받은 날짜</label>
+                <label for="consol-date">받은 날짜</label>
                 <input type="date" id="consol-date" class="input">
               </div>
               <div class="field">
-                <label>일수 (일)</label>
+                <label for="consol-days">일수 (일)</label>
                 <input type="number" id="consol-days" class="input" min="1" max="15" value="2">
               </div>
-              <div class="field field-span-full">
-                <label>사유</label>
+              <div class="field">
+                <label for="consol-note">사유</label>
                 <input type="text" id="consol-note" class="input" placeholder="예: 12월 정기 위로">
               </div>
             </div>
-            <button class="btn btn-primary" style="width:100%; margin-bottom:14px; background:var(--teal);" onclick="addConsolation()">+ 위로휴가 추가하기</button>
+            <button class="btn btn-teal btn-full" style="margin-bottom:0.875rem;" onclick="addConsolation()">+ 위로휴가 추가하기</button>
 
             <div id="consol-list" class="item-list"></div>
           </div>
@@ -1579,31 +1652,31 @@
           <!-- Reward Leave Input & 6-Month Expiration -->
           <div class="card">
             <div class="card-header">
-              <div style="min-width:0; flex:1;">
+              <div class="card-header-main">
                 <div class="card-title" style="color:var(--violet);">포상휴가 기입 (6개월 만료 자동 추적)</div>
                 <div class="card-sub">수령일로부터 6개월 내 사용 원칙 (복무 중 최대 18일)</div>
               </div>
               <span class="badge b-violet" id="reward-cap-badge">0 / 18일</span>
             </div>
 
-            <div class="form-entry-3" style="margin-bottom:10px;">
+            <div class="form-3col">
               <div class="field">
-                <label>받은 날 (수령일)</label>
+                <label for="reward-date">받은 날 (수령일)</label>
                 <input type="date" id="reward-date" class="input" onchange="previewRewardExpiry()">
               </div>
               <div class="field">
-                <label>일수 (일)</label>
+                <label for="reward-days">일수 (일)</label>
                 <input type="number" id="reward-days" class="input" min="1" max="10" value="2">
               </div>
-              <div class="field field-span-full">
-                <label>포상 사유</label>
+              <div class="field">
+                <label for="reward-note">포상 사유</label>
                 <input type="text" id="reward-note" class="input" placeholder="예: 훈련 유공 / 자격증">
               </div>
             </div>
-            <div style="font-size:12px; color:var(--violet); font-weight:700; margin-bottom:10px;" id="reward-expiry-preview">
+            <div style="font-size:0.75rem; color:var(--violet); font-weight:700; margin-bottom:0.625rem;" id="reward-expiry-preview">
               만료 예정일: 수령일 선택 시 자동 계산
             </div>
-            <button class="btn btn-primary" style="width:100%; margin-bottom:14px; background:var(--violet);" onclick="addReward()">+ 포상휴가 추가하기</button>
+            <button class="btn btn-violet btn-full" style="margin-bottom:0.875rem;" onclick="addReward()">+ 포상휴가 추가하기</button>
 
             <div id="reward-list" class="item-list"></div>
           </div>
@@ -1614,17 +1687,17 @@
           <div class="card-header">
             <div class="card-title">복무 기본 정보 및 정기휴가(연가) 설정</div>
           </div>
-          <div class="form-base-3">
+          <div class="form-3col" style="margin-bottom:0;">
             <div class="field">
-              <label>입대일 (전역일 자동계산)</label>
+              <label for="set-enlist">입대일 (전역일 자동계산)</label>
               <input type="date" id="set-enlist" class="input" onchange="onEnlistDateChange(this.value)">
             </div>
             <div class="field">
-              <label>전역일 (공군 21개월 기준)</label>
+              <label for="set-discharge">전역일 (공군 21개월 기준)</label>
               <input type="date" id="set-discharge" class="input" onchange="saveBaseSettings()">
             </div>
-            <div class="field field-span-full">
-              <label>정기휴가(연가) 총 일수</label>
+            <div class="field">
+              <label for="set-annual-total">정기휴가(연가) 총 일수</label>
               <select id="set-annual-total" class="select" onchange="saveBaseSettings()">
                 <option value="28">일반지역 (총 28일: 일병10/상병8/병장10)</option>
                 <option value="37">3급지 격오지 (총 37일)</option>
@@ -1651,7 +1724,7 @@
           </div>
 
           <!-- Legend -->
-          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;">
+          <div class="cal-legend">
             <span class="badge b-rose">공휴일 · 대체공휴일</span>
             <span class="badge b-blue">출타 일정</span>
             <span class="badge b-indigo">성과제 발생일</span>
@@ -1668,7 +1741,7 @@
             <div class="cal-dow">금</div>
             <div class="cal-dow">토</div>
           </div>
-          <div class="cal-grid" id="cal-days-grid" style="margin-top:4px;"></div>
+          <div class="cal-grid" id="cal-days-grid" style="margin-top:0.25rem;"></div>
         </div>
 
         <!-- Selected Date Inspector -->
@@ -1685,7 +1758,7 @@
       <section id="view-sync" class="view-section">
         <div class="alert alert-info">
           <strong>데이터 보존 및 백업 안내:</strong><br>
-          웹 브라우저(Safari 홈 화면 앱)에서는 기기 내부 저장소(`localStorage`)에 자동 저장되며, 앱을 열 때마다 <b>오늘 날짜가 자동으로 반영</b>됩니다. 기기를 바꾸거나 파일 형태로 영구 보관하려면 아래 <b>[HTML 파일로 저장 (데이터 포함)]</b> 또는 <b>[JSON 백업 저장]</b>을 이용해 주세요.
+          웹 브라우저(홈 화면 앱)에서는 기기 내부 저장소(`localStorage`)에 자동 저장되며, 앱을 열 때마다 <b>오늘 날짜가 자동으로 반영</b>됩니다. 기기를 바꾸거나 파일 형태로 영구 보관하려면 아래 <b>[HTML 파일로 저장 (데이터 포함)]</b> 또는 <b>[JSON 백업 저장]</b>을 이용해 주세요.
         </div>
 
         <div class="grid-2">
@@ -1694,18 +1767,18 @@
             <div class="card-header">
               <div class="card-title">원클릭 파일 내보내기 및 불러오기</div>
             </div>
-            <div style="display:flex; flex-direction:column; gap:10px;">
-              <button class="btn btn-primary" style="width:100%;" onclick="exportHtmlSnapshot()">
+            <div style="display:flex; flex-direction:column; gap:0.625rem;">
+              <button class="btn btn-primary btn-full" onclick="exportHtmlSnapshot()">
                 1. HTML 파일로 저장 (현재 데이터 자동 내장)
               </button>
-              <button class="btn btn-emerald" style="width:100%;" onclick="shareHtmlSnapshot()">
-                2. iOS 공유 시트로 [파일에 저장] (아이패드·아이폰 추천)
+              <button class="btn btn-emerald btn-full" onclick="shareHtmlSnapshot()">
+                2. 공유 시트로 [파일에 저장]
               </button>
-              <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px;">
+              <div class="form-2col" style="margin-bottom:0;">
                 <button class="btn btn-outline" onclick="exportJsonFile()">JSON 백업 저장</button>
                 <button class="btn btn-outline" onclick="triggerImportFile()">HTML / JSON 불러오기</button>
               </div>
-              <div style="font-size:12px; color:var(--text-muted);" id="last-export-info">
+              <div style="font-size:0.75rem; color:var(--text-muted);" id="last-export-info">
                 마지막 파일 내보내기: 기록 없음
               </div>
             </div>
@@ -1716,11 +1789,11 @@
             <div class="card-header">
               <div class="card-title">데이터 연동 (백업 코드 복사 / 복원)</div>
             </div>
-            <p style="font-size:12px; color:var(--text-sub); margin:0 0 8px;">
+            <p style="font-size:0.78rem; color:var(--text-sub); margin:0 0 0.5rem;">
               메모 앱이나 메신저로 기기 간 데이터를 옮길 때 백업 코드를 복사해 붙여넣으세요.
             </p>
             <textarea id="backup-code-area" class="code-box" placeholder="여기에 백업 코드가 생성되거나, 복사한 코드를 붙여넣어 복원합니다."></textarea>
-            <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; margin-top:8px;">
+            <div class="form-2col" style="margin-top:0.5rem; margin-bottom:0;">
               <button class="btn btn-soft" onclick="copyBackupCode()">백업 코드 생성·복사</button>
               <button class="btn btn-outline" onclick="restoreFromBackupCode()">코드로 데이터 복원</button>
             </div>
@@ -1733,7 +1806,7 @@
             <div class="card-title">워크스페이스 사용법 가이드</div>
             <button class="btn btn-danger-soft btn-sm" onclick="resetAllData()">초기값으로 리셋</button>
           </div>
-          <div style="display:flex; flex-direction:column; gap:10px; font-size:13px; color:var(--text-sub);">
+          <div style="display:flex; flex-direction:column; gap:0.625rem; font-size:0.8125rem; color:var(--text-sub);">
             <div>
               <strong>1. 입대일 및 오늘 날짜 자동 계산:</strong> 대시보드 상단에서 <b>입대일</b>을 지정하면 공군 21개월 복무 기준 전역일이 자동 계산되며, 실행 시점의 <b>오늘 날짜</b>를 기준으로 복무 진행률(%)과 사용 가능 성과제 개수가 즉시 산출됩니다.
             </div>
@@ -1742,7 +1815,7 @@
             </div>
             <div>
               <strong>3. TMO(후급증) 자동 판정 규정:</strong>
-              <ul style="margin:4px 0 0; padding-left:18px;">
+              <ul style="margin:0.25rem 0 0; padding-left:1.125rem;">
                 <li><b>왕복 후급증 발행:</b> 포상, 위로, 청원휴가(단독 또는 모든 조합) 및 성과제 외박 + 포상/위로/포상+위로휴가</li>
                 <li><b>후급증 미발행:</b> 위 형태에 <b>연가가 1일이라도 포함되는 경우</b>, 연가 단독, 성과제 외박 단독</li>
               </ul>
@@ -1754,7 +1827,7 @@
   </div>
 </div>
 
-<!-- Bottom Navigation (Mobile & Tablet < 1024px) -->
+<!-- Bottom Navigation (< 1024px) -->
 <nav class="bottom-nav">
   <button class="tab-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
@@ -1785,11 +1858,11 @@
       <div class="card-title" id="fallback-modal-title">파일 내보내기 안내</div>
       <button class="btn btn-outline btn-sm" onclick="closeFallbackModal()">닫기</button>
     </div>
-    <p style="font-size:13px; color:var(--text-sub); margin-top:0;" id="fallback-modal-desc">
+    <p style="font-size:0.8125rem; color:var(--text-sub); margin-top:0;" id="fallback-modal-desc">
       현재 앱 뷰어에서 직접 다운로드가 제한된 경우 아래 내용을 전체 복사해 메모나 파일 앱에 저장해 주세요.
     </p>
-    <textarea id="fallback-modal-text" class="code-box" readonly style="min-height:160px;"></textarea>
-    <div style="display:flex; gap:8px; margin-top:10px;">
+    <textarea id="fallback-modal-text" class="code-box" readonly style="min-height:10rem;"></textarea>
+    <div style="display:flex; gap:0.5rem; margin-top:0.625rem;">
       <button class="btn btn-primary" style="flex:1;" onclick="copyFallbackText()">전체 복사하기</button>
       <button class="btn btn-outline" onclick="closeFallbackModal()">확인</button>
     </div>
@@ -2001,7 +2074,6 @@
   let hasUnsavedFileChanges = false;
   let storageAvailable = false;
 
-  // Planner transient allocation state
   let alloc = {
     perfCount: 0,
     rewardDays: 0,
@@ -2010,7 +2082,6 @@
     specialDays: 0
   };
 
-  // Calendar transient state
   let calYear = new Date().getFullYear();
   let calMonth = new Date().getMonth();
   let calSelectedDate = TODAY_YMD;
@@ -2439,7 +2510,7 @@
     };
   }
 
-  // ==================== TMO EVALUATION (USER'S 3 RULES) ====================
+  // ==================== TMO EVALUATION (3 RULES) ====================
   function evaluateTmo({ perfCount, rewardDays, consolDays, annualDays, specialDays, distance }) {
     const pCount = Number(perfCount) || 0;
     const rDays = Number(rewardDays) || 0;
@@ -2591,7 +2662,7 @@
     const rewardBox = document.getElementById('dash-reward-alerts');
     const activeRewards = bal.rewardBreakdown.filter(r => r.remaining > 0);
     if (activeRewards.length === 0) {
-      rewardBox.innerHTML = `<div style="font-size:13px; color:var(--text-muted); padding:8px 0;">보유 중인 미사용 포상휴가가 없습니다.</div>`;
+      rewardBox.innerHTML = `<div style="font-size:0.8125rem; color:var(--text-muted); padding:0.5rem 0;">보유 중인 미사용 포상휴가가 없습니다.</div>`;
     } else {
       rewardBox.innerHTML = activeRewards.map(r => {
         const dLeft = diffDays(state.refDate, r.expiresAt);
@@ -2618,7 +2689,7 @@
       .filter(t => t.endDate >= state.refDate)
       .sort((a, b) => a.startDate.localeCompare(b.startDate));
     if (upcoming.length === 0) {
-      tripBox.innerHTML = `<div style="font-size:13px; color:var(--text-muted); padding:8px 0;">기준일 이후 예정된 출타 일정이 없습니다.</div>`;
+      tripBox.innerHTML = `<div style="font-size:0.8125rem; color:var(--text-muted); padding:0.5rem 0;">기준일 이후 예정된 출타 일정이 없습니다.</div>`;
     } else {
       tripBox.innerHTML = upcoming.slice(0, 5).map(t => {
         const dDay = diffDays(state.refDate, t.startDate);
@@ -2660,7 +2731,7 @@
     const listEl = document.getElementById('trip-list-container');
     document.getElementById('trip-list-count').textContent = `${state.trips.length}건`;
     if (state.trips.length === 0) {
-      listEl.innerHTML = `<div style="font-size:13px; color:var(--text-muted); padding:8px 0;">등록된 출타 일정이 없습니다.</div>`;
+      listEl.innerHTML = `<div style="font-size:0.8125rem; color:var(--text-muted); padding:0.5rem 0;">등록된 출타 일정이 없습니다.</div>`;
     } else {
       const sorted = [...state.trips].sort((a, b) => a.startDate.localeCompare(b.startDate));
       listEl.innerHTML = sorted.map(t => {
@@ -2882,7 +2953,7 @@
 
     const consolList = document.getElementById('consol-list');
     if (state.consolLeaves.length === 0) {
-      consolList.innerHTML = `<div style="font-size:13px; color:var(--text-muted);">기입된 위로휴가가 없습니다. 위 입력창에서 직접 추가하세요.</div>`;
+      consolList.innerHTML = `<div style="font-size:0.8125rem; color:var(--text-muted);">기입된 위로휴가가 없습니다. 위 입력창에서 직접 추가하세요.</div>`;
     } else {
       const sorted = [...state.consolLeaves].sort((a, b) => a.date.localeCompare(b.date));
       consolList.innerHTML = sorted.map(c => `
@@ -2902,7 +2973,7 @@
     document.getElementById('reward-cap-badge').textContent = `${bal.rewardTotalRaw} / 18일`;
     const rewardList = document.getElementById('reward-list');
     if (bal.rewardBreakdown.length === 0) {
-      rewardList.innerHTML = `<div style="font-size:13px; color:var(--text-muted);">기입된 포상휴가가 없습니다. 받은 날을 입력하면 6개월 만료일이 자동 추적됩니다.</div>`;
+      rewardList.innerHTML = `<div style="font-size:0.8125rem; color:var(--text-muted);">기입된 포상휴가가 없습니다. 받은 날을 입력하면 6개월 만료일이 자동 추적됩니다.</div>`;
     } else {
       rewardList.innerHTML = bal.rewardBreakdown.map(r => {
         const dLeft = diffDays(state.refDate, r.expiresAt);
@@ -3132,7 +3203,7 @@
 
       const pillsHtml = allItems.slice(0, 3).map(ev =>
         `<div class="cal-pill ${ev.color}">${escapeHtml(ev.label)}</div>`
-      ).join('') + (allItems.length > 3 ? `<div style="font-size:10px; color:var(--text-muted); line-height:1.1;">+${allItems.length - 3}건</div>` : '');
+      ).join('') + (allItems.length > 3 ? `<div style="font-size:0.625rem; color:var(--text-muted); line-height:1.1;">+${allItems.length - 3}건</div>` : '');
 
       const dayNumClass = (dow === 0 || holidayName) ? 'red-day' : (dow === 6 ? 'blue-day' : '');
 
@@ -3140,7 +3211,7 @@
         <div class="cal-cell ${isOther ? 'other-month' : ''} ${holidayName ? 'is-holiday' : ''} ${isToday ? 'is-today' : ''} ${isSelected ? 'is-selected' : ''}" onclick="selectCalDate('${ymd}')">
           <div class="cal-day-num ${dayNumClass}">
             <span>${d.getDate()}</span>
-            ${isToday ? '<span class="cal-today-tag" style="font-size:9px; color:var(--primary);">오늘</span>' : ''}
+            ${isToday ? '<span class="cal-today-tag">오늘</span>' : ''}
           </div>
           ${pillsHtml}
         </div>
@@ -3160,7 +3231,7 @@
 
     const selBox = document.getElementById('cal-selected-events');
     if (displayItems.length === 0) {
-      selBox.innerHTML = `<div style="font-size:13px; color:var(--text-muted);">이 날짜에 등록된 출타 또는 주요 기준일이 없습니다.</div>`;
+      selBox.innerHTML = `<div style="font-size:0.8125rem; color:var(--text-muted);">이 날짜에 등록된 출타 또는 주요 기준일이 없습니다.</div>`;
     } else {
       selBox.innerHTML = displayItems.map(ev => `
         <div class="list-item">
