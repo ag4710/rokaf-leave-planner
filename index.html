@@ -1250,7 +1250,7 @@
         </div>
         <div style="min-width:0;">
           <div class="brand-title">공군 휴가 워크스페이스</div>
-          <div class="brand-sub">계급별 연가 · 오늘 자동 동기화</div>
+          <div class="brand-sub">계급별 연가 · 미래 성과제 계획</div>
         </div>
       </div>
 
@@ -1377,7 +1377,7 @@
               <span class="stat-desc" id="stat-perf-earned-days">기산일 이후 주기 경과분</span>
             </div>
             <div class="stat-card">
-              <span class="stat-label">사용 완료 성과제</span>
+              <span class="stat-label" id="stat-perf-used-label">사용 완료 성과제</span>
               <span class="stat-val" style="color:var(--rose);" id="stat-perf-used">0회</span>
               <span class="stat-desc" id="stat-perf-used-days">총 0일 사용 (잔여에서 제외됨)</span>
             </div>
@@ -1459,7 +1459,7 @@
             <div class="card-header">
               <div class="card-header-main">
                 <div class="card-title">새 출타 일정 등록 &amp; 조합 계산</div>
-                <div class="card-sub">선택한 출타 기간의 계급에서 사용 가능한 연가만 표시됩니다.</div>
+                <div class="card-sub">선택한 출타 기간의 계급·성과제 발생 시점 기준으로 사용 가능한 휴가가 자동 표시됩니다.</div>
               </div>
               <button class="btn btn-soft btn-sm" onclick="autoAllocateTrip()">자동 배분</button>
             </div>
@@ -1502,7 +1502,7 @@
               <div class="stepper-row">
                 <div class="stepper-info">
                   <span style="font-weight:700; font-size:0.8125rem; color:var(--indigo);">성과제 외박 (회 단위 일괄 사용)</span>
-                  <span style="font-size:0.72rem; color:var(--text-muted);" id="alloc-perf-hint">1회 = 4일 · 오늘 기준 사용 가능 0회</span>
+                  <span style="font-size:0.72rem; color:var(--text-muted);" id="alloc-perf-hint">1회 = 4일 · 출발일 기준 사용 가능 0회</span>
                 </div>
                 <div class="stepper-controls">
                   <button type="button" class="step-btn" onclick="adjustAlloc('perfCount', -1)">−</button>
@@ -1871,7 +1871,7 @@
               <strong>1. 계급별 연가 분리 및 전환 기간 처리:</strong> 대시보드에서 <b>이병·일병·상병·병장</b> 각각의 연가 부여·사용·잔여 일수를 확인할 수 있습니다. 출타 계획 시에는 해당 출타 기간의 계급에서 사용 가능한 연가만 표시되며, 진급일을 끼고 출타하는 경우 상위 계급 연가는 진급일 이후 날짜 수만큼만 사용되도록 자동 제한됩니다.
             </div>
             <div>
-              <strong>2. 성과제 외박 계산 규칙:</strong> <code>휴가관리</code> 탭에서 직접 입력한 <b>성과제 기산일</b>에는 0개로 시작하며, 기산일로부터 주기(예: <code>8주</code>)가 지난 날 첫 번째 성과제가 발생합니다. <b>이미 사용한 성과제(출타 일정 등록분 + 직접 차감 입력분)는 사용 가능 개수에서 즉시 제외</b>됩니다.
+              <strong>2. 성과제 외박 계산 및 미래 일정 사전 계획:</strong> <code>휴가관리</code> 탭에서 직접 입력한 <b>성과제 기산일</b>에는 0개로 시작하며, 기산일로부터 주기(예: <code>8주</code>)가 지난 날 첫 번째 성과제가 발생합니다. <code>출타 계획</code>에서는 <b>선택한 출발일 기준으로 발생한 미래 회차 성과제까지 미리 사용 가능</b>하며, 이미 사용한 횟수(직접 차감 + 출타 일정)와 이후 예약된 출타분은 자동 제외되어 중복 배정을 방지합니다.
             </div>
             <div>
               <strong>3. TMO(후급증) 자동 판정 규정:</strong>
@@ -2568,7 +2568,7 @@
     };
   }
 
-  // ==================== CORE BALANCES ====================
+  // ==================== PERFORMANCE PASS DATE-BASED ENGINE ====================
   function getPerformanceCycles() {
     const cycles = [];
     if (!state.perfStartDate) return cycles;
@@ -2590,6 +2590,72 @@
     return cycles;
   }
 
+  function getPerfEarnedCountAt(dateYmd, cycles) {
+    if (!dateYmd) return 0;
+    let count = 0;
+    for (const c of cycles) {
+      if (c.date <= dateYmd) count++;
+    }
+    return count;
+  }
+
+  /**
+   * Computes how many performance passes can be newly allocated starting on `targetDateYmd`
+   * using chronological prefix-sum validation so:
+   * 1) Future trips can spend any pass whose occurrence date <= targetDateYmd
+   * 2) Manual used + earlier trips are subtracted
+   * 3) Later already-booked trips cannot be overdrafted
+   */
+  function getMaxUsablePerfAt(targetDateYmd, bal) {
+    const cycles = bal.cycles || [];
+    const manualUsed = Math.max(0, Number(bal.manualPerfUsedCount) || 0);
+
+    if (!targetDateYmd) {
+      return {
+        maxAdd: 0,
+        earnedAtTarget: 0,
+        usedBeforeOrEqualTarget: manualUsed,
+        cappedByLaterTrip: false
+      };
+    }
+
+    const earnedAtTarget = getPerfEarnedCountAt(targetDateYmd, cycles);
+    const perfTrips = [...state.trips]
+      .filter(t => (Number(t.perfCount) || 0) > 0)
+      .sort((a, b) => a.startDate.localeCompare(b.startDate));
+
+    let usedBeforeOrEqualTarget = manualUsed;
+    for (const t of perfTrips) {
+      if (t.startDate <= targetDateYmd) {
+        usedBeforeOrEqualTarget += Number(t.perfCount) || 0;
+      }
+    }
+
+    const rawMaxAtTarget = earnedAtTarget - usedBeforeOrEqualTarget;
+    let maxAdd = rawMaxAtTarget;
+
+    let runningUsed = manualUsed;
+    for (const t of perfTrips) {
+      runningUsed += Number(t.perfCount) || 0;
+      if (t.startDate > targetDateYmd) {
+        const earnedAtLater = getPerfEarnedCountAt(t.startDate, cycles);
+        const slackAtLater = earnedAtLater - runningUsed;
+        if (slackAtLater < maxAdd) {
+          maxAdd = slackAtLater;
+        }
+      }
+    }
+
+    const clampedMax = Math.max(0, maxAdd);
+    return {
+      maxAdd: clampedMax,
+      earnedAtTarget,
+      usedBeforeOrEqualTarget,
+      cappedByLaterTrip: rawMaxAtTarget > clampedMax
+    };
+  }
+
+  // ==================== CORE BALANCES ====================
   function getTripAnnualBreakdown(trip, runningAvailByRank) {
     if (trip.annualByRank && typeof trip.annualByRank === 'object') {
       return {
@@ -2627,10 +2693,17 @@
     const perfTotalServiceCount = cycles.length;
 
     const tripPerfUsedCount = state.trips.reduce((sum, t) => sum + (Number(t.perfCount) || 0), 0);
+    const pastTripPerfUsedCount = state.trips
+      .filter(t => t.startDate <= state.refDate)
+      .reduce((sum, t) => sum + (Number(t.perfCount) || 0), 0);
+    const futureTripPerfUsedCount = state.trips
+      .filter(t => t.startDate > state.refDate)
+      .reduce((sum, t) => sum + (Number(t.perfCount) || 0), 0);
     const manualPerfUsedCount = Math.max(0, Number(state.manualPerfUsed) || 0);
     const perfUsedCount = tripPerfUsedCount + manualPerfUsedCount;
 
-    const perfAvailCount = Math.max(0, perfEarnedCount - perfUsedCount);
+    const todayPerfInfo = getMaxUsablePerfAt(state.refDate, { cycles, manualPerfUsedCount });
+    const perfAvailCount = todayPerfInfo.maxAdd;
     const perfFutureCount = Math.max(0, perfTotalServiceCount - perfEarnedCount);
     const perfRemainTotalCount = Math.max(0, perfTotalServiceCount - perfUsedCount);
 
@@ -2724,9 +2797,12 @@
       perfEarnedCount,
       perfTotalServiceCount,
       tripPerfUsedCount,
+      pastTripPerfUsedCount,
+      futureTripPerfUsedCount,
       manualPerfUsedCount,
       perfUsedCount,
       perfAvailCount,
+      perfCappedByLaterTrip: todayPerfInfo.cappedByLaterTrip,
       perfFutureCount,
       perfRemainTotalCount,
       annualQuotas: quotas,
@@ -2935,13 +3011,25 @@
       : '모든 주기 발생 완료';
 
     document.getElementById('stat-perf-avail').textContent = `${bal.perfAvailCount}회`;
-    document.getElementById('stat-perf-avail-days').textContent = `사용 완료 ${bal.perfUsedCount}회 제외 · ${bal.perfAvailCount * bal.passDays}일 가능`;
+    if (bal.futureTripPerfUsedCount > 0) {
+      document.getElementById('stat-perf-avail-days').textContent = bal.perfCappedByLaterTrip
+        ? `미래 예약 ${bal.futureTripPerfUsedCount}회 반영 · ${bal.perfAvailCount * bal.passDays}일 가능`
+        : `오늘 발생 기준 · ${bal.perfAvailCount * bal.passDays}일 가능`;
+    } else {
+      document.getElementById('stat-perf-avail-days').textContent = `사용 완료 ${bal.perfUsedCount}회 제외 · ${bal.perfAvailCount * bal.passDays}일 가능`;
+    }
 
     document.getElementById('stat-perf-earned').textContent = `${bal.perfEarnedCount}회`;
     document.getElementById('stat-perf-earned-days').textContent = `총 ${bal.perfEarnedCount * bal.passDays}일 발생 (기산일+주기 경과)`;
 
+    document.getElementById('stat-perf-used-label').textContent = bal.futureTripPerfUsedCount > 0 ? '사용·예약 성과제' : '사용 완료 성과제';
     document.getElementById('stat-perf-used').textContent = `${bal.perfUsedCount}회`;
-    document.getElementById('stat-perf-used-days').textContent = `총 ${bal.perfUsedCount * bal.passDays}일 사용 (잔여에서 제외됨)`;
+    if (bal.futureTripPerfUsedCount > 0) {
+      const doneAndManual = bal.pastTripPerfUsedCount + bal.manualPerfUsedCount;
+      document.getElementById('stat-perf-used-days').textContent = `완료·직접 ${doneAndManual}회 + 예정 ${bal.futureTripPerfUsedCount}회 (${bal.perfUsedCount * bal.passDays}일)`;
+    } else {
+      document.getElementById('stat-perf-used-days').textContent = `총 ${bal.perfUsedCount * bal.passDays}일 사용 (잔여에서 제외됨)`;
+    }
 
     document.getElementById('stat-perf-remain-total').textContent = `${bal.perfRemainTotalCount}회`;
     document.getElementById('stat-perf-future-desc').textContent = `향후 발생 예정 ${bal.perfFutureCount}회 포함`;
@@ -3063,7 +3151,6 @@
     const totalDays = Math.max(1, diffDays(startEl.value, endEl.value) + 1);
     document.getElementById('trip-total-label').textContent = `${totalDays - 1}박 ${totalDays}일 (총 ${totalDays}일)`;
 
-    document.getElementById('alloc-perf-hint').textContent = `1회 = ${bal.passDays}일 · 오늘 기준 사용 가능 ${bal.perfAvailCount}회 (사용 ${bal.perfUsedCount}회 제외)`;
     document.getElementById('alloc-reward-hint').textContent = `유효 잔여 ${bal.rewardAvailValid}일`;
     document.getElementById('alloc-consol-hint').textContent = `잔여 ${bal.consolAvail}일`;
 
@@ -3187,6 +3274,27 @@
     }).join('');
   }
 
+  function updatePerfHint(bal, startVal, perfInfo) {
+    const hintEl = document.getElementById('alloc-perf-hint');
+    if (!hintEl) return;
+
+    const nextCycle = bal.cycles.find(c => c.date > startVal);
+    let hintText = `1회 = ${bal.passDays}일 · 출발일(${startVal}) 기준 사용 가능 ${perfInfo.maxAdd}회`;
+
+    if (perfInfo.cappedByLaterTrip) {
+      hintText += ` (${perfInfo.earnedAtTarget}회 발생 · 이후 출타 예약분 보호)`;
+    } else if (perfInfo.usedBeforeOrEqualTarget > 0) {
+      hintText += ` (${perfInfo.earnedAtTarget}회 발생 · 기사용·예약 ${perfInfo.usedBeforeOrEqualTarget}회 제외)`;
+    } else {
+      hintText += ` (${perfInfo.earnedAtTarget}회 발생 · 기사용 0회)`;
+    }
+
+    if (nextCycle) {
+      hintText += ` · 다음 ${nextCycle.index}회차: ${nextCycle.date.slice(5)}`;
+    }
+    hintEl.textContent = hintText;
+  }
+
   window.onTripDateChange = function() {
     const startVal = document.getElementById('trip-start').value;
     const endEl = document.getElementById('trip-end');
@@ -3195,15 +3303,31 @@
     }
     const totalDays = Math.max(1, diffDays(startVal, endEl.value) + 1);
     document.getElementById('trip-total-label').textContent = `${totalDays - 1}박 ${totalDays}일 (총 ${totalDays}일)`;
+
+    const prevPerf = alloc.perfCount;
     updateTripPreview();
+    if (alloc.perfCount < prevPerf) {
+      showToast(`출발일(${startVal}) 기준으로 성과제 배분이 ${alloc.perfCount}회로 자동 조정되었습니다.`);
+    }
   };
 
   window.adjustAlloc = function(key, delta) {
     const bal = computeBalances();
+    const startVal = document.getElementById('trip-start').value || state.refDate;
     const next = Math.max(0, (alloc[key] || 0) + delta);
-    if (key === 'perfCount' && next > bal.perfAvailCount) {
-      showToast(`오늘 기준 사용 가능한 성과제는 최대 ${bal.perfAvailCount}회입니다 (사용 완료 ${bal.perfUsedCount}회 제외).`);
-      return;
+
+    if (key === 'perfCount') {
+      const perfInfo = getMaxUsablePerfAt(startVal, bal);
+      if (next > perfInfo.maxAdd) {
+        if (perfInfo.cappedByLaterTrip) {
+          showToast(`이후 등록된 출타의 성과제 예약분까지 고려하면 최대 ${perfInfo.maxAdd}회까지 가능합니다.`);
+        } else {
+          const nextCycle = bal.cycles.find(c => c.date > startVal);
+          const extra = nextCycle ? ` (다음 ${nextCycle.index}회차: ${nextCycle.date})` : '';
+          showToast(`출발일(${startVal}) 기준 사용 가능한 성과제는 최대 ${perfInfo.maxAdd}회입니다.${extra}`);
+        }
+        return;
+      }
     }
     if (key === 'rewardDays' && next > bal.rewardAvailValid) {
       showToast(`유효한 포상휴가 잔여는 ${bal.rewardAvailValid}일입니다.`);
@@ -3254,10 +3378,11 @@
     const totalDays = Math.max(1, diffDays(startVal, endVal) + 1);
     const bal = computeBalances();
     const win = analyzeTripRankWindow(startVal, endVal);
+    const perfInfo = getMaxUsablePerfAt(startVal, bal);
     let rem = totalDays;
 
     const maxPerfByDays = Math.floor(rem / bal.passDays);
-    const takePerf = Math.min(maxPerfByDays, bal.perfAvailCount);
+    const takePerf = Math.min(maxPerfByDays, perfInfo.maxAdd);
     alloc.perfCount = takePerf;
     rem -= takePerf * bal.passDays;
 
@@ -3281,18 +3406,23 @@
     alloc.specialDays = 0;
     updateTripPreview();
     if (rem > 0) {
-      showToast(`해당 계급 기준 가용 휴가 부족으로 ${rem}일이 미배정되었습니다.`);
+      showToast(`출발일 기준 가용 휴가 부족으로 ${rem}일이 미배정되었습니다.`);
     } else {
-      showToast('출타 기간 계급과 가용 휴가에 맞춰 자동 배분되었습니다.');
+      showToast(`출발일(${startVal}) 기준 가용 휴가에 맞춰 자동 배분되었습니다.`);
     }
   };
 
   window.updateTripPreview = function() {
     const bal = computeBalances();
-    const startVal = document.getElementById('trip-start').value;
-    const endVal = document.getElementById('trip-end').value;
-    const totalDays = (startVal && endVal) ? Math.max(1, diffDays(startVal, endVal) + 1) : 1;
+    const startVal = document.getElementById('trip-start').value || state.refDate;
+    const endVal = document.getElementById('trip-end').value || startVal;
+    const totalDays = Math.max(1, diffDays(startVal, endVal) + 1);
     const win = analyzeTripRankWindow(startVal, endVal);
+    const perfInfo = getMaxUsablePerfAt(startVal, bal);
+
+    // Clamp performance pass allocation to start-date availability
+    alloc.perfCount = Math.max(0, Math.min(perfInfo.maxAdd, Number(alloc.perfCount) || 0));
+    updatePerfHint(bal, startVal, perfInfo);
 
     sanitizeRankAlloc(bal, win);
     renderRankAnnualSteppers(bal, win);
@@ -3356,6 +3486,15 @@
 
     const bal = computeBalances();
     const win = analyzeTripRankWindow(startDate, endDate);
+    const perfInfo = getMaxUsablePerfAt(startDate, bal);
+
+    if (alloc.perfCount > perfInfo.maxAdd) {
+      alloc.perfCount = perfInfo.maxAdd;
+      updateTripPreview();
+      showToast(`출발일(${startDate}) 기준 최대 사용 가능한 성과제는 ${perfInfo.maxAdd}회입니다. 배분을 확인해 주세요.`);
+      return;
+    }
+
     sanitizeRankAlloc(bal, win);
 
     const totalDays = diffDays(startDate, endDate) + 1;
@@ -3400,7 +3539,7 @@
     document.getElementById('trip-title').value = '';
     persistState(true);
     renderAll();
-    showToast('출타 일정이 등록되었습니다! (계급별 잔여 휴가에 즉시 반영됨)');
+    showToast('출타 일정이 등록되었습니다! (잔여 휴가 및 성과제 현황에 반영됨)');
   };
 
   window.deleteTrip = function(id) {
@@ -3414,7 +3553,7 @@
   function renderLeaves(bal) {
     document.getElementById('manual-perf-used-val').textContent = `${bal.manualPerfUsedCount}회`;
     document.getElementById('perf-used-breakdown-hint').textContent =
-      `출타 일정 사용 ${bal.tripPerfUsedCount}회 + 직접 차감 ${bal.manualPerfUsedCount}회 = 총 ${bal.perfUsedCount}회 제외됨 (오늘 기준 ${bal.perfAvailCount}회 사용 가능)`;
+      `출타 일정 사용·예약 ${bal.tripPerfUsedCount}회 + 직접 차감 ${bal.manualPerfUsedCount}회 = 총 ${bal.perfUsedCount}회 제외됨 (오늘 기준 ${bal.perfAvailCount}회 사용 가능)`;
 
     document.getElementById('perf-summary-start').textContent = state.perfStartDate;
     document.getElementById('perf-cycle-total-count').textContent = bal.cycles.length;
